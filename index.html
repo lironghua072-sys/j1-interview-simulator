@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>J1 面试模拟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f3; --panel:#ffffff; --panel2:#eef2ee; --ink:#14201a; --muted:#5b6b60;
+    --line:#d8e0d8; --brand:#0e5c46; --brand2:#0a4434; --accent:#e8a020; --accent-soft:#fdf3dc;
+    --ok:#0e7a4f; --warn:#b45309; --danger:#b42318; --chip:#e6efe9;
+    --shadow:0 10px 30px rgba(14,40,28,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1411; --panel:#151f1a; --panel2:#1b2922; --ink:#e9f1ec; --muted:#9db3a6;
+      --line:#2a3d33; --brand:#2fbd8f; --brand2:#7fe3c0; --accent:#f0b43a; --accent-soft:#2e2410;
+      --ok:#3ecf8e; --warn:#f0b43a; --danger:#ff8a7a; --chip:#1e2f27;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  a{color:var(--brand)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 48px}
+  /* header */
+  .hero{padding:28px 0 8px}
+  .hero-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .hero h1{font-family:"Fraunces","Noto Sans SC",serif;font-size:clamp(30px,6vw,46px);line-height:1.08;margin:0 0 8px;letter-spacing:.01em}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero p.lead{margin:0;color:var(--muted);font-size:15px;max-width:620px}
+  .hero p.lead b{color:var(--ink)}
+  .statbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-width:230px;box-shadow:var(--shadow)}
+  .statbox .num{font-size:28px;font-weight:900;line-height:1}
+  .statbox .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+  .bar{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .35s}
+  .statrow{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .statrow b{color:var(--ink)}
+  .disclaimer{margin:16px 0 0;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;font-size:13px}
+  .disclaimer b{color:var(--warn)}
+  /* voice picker */
+  .voicebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+  .voicebar .vb-t{font-weight:900;font-size:15px;flex:none}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+  .seg button{border:none;background:var(--panel2);color:var(--ink);font:inherit;font-weight:800;font-size:14px;padding:7px 16px;cursor:pointer;min-height:46px;line-height:1.3}
+  .seg button small{display:block;font-size:11px;font-weight:500;opacity:.75}
+  .seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{color:#08130e}}
+  .voicebar .vb-d{font-size:12.5px;color:var(--muted);flex:1;min-width:180px}
+  /* filters */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+  .pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;min-height:40px}
+  .pill[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){.pill[aria-pressed="true"]{color:#08130e}}
+  .pill small{font-weight:500;opacity:.75}
+  /* practice card */
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px}
+  .stage-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{font-size:12px;font-weight:800;border-radius:99px;padding:4px 10px;background:var(--chip);color:var(--brand)}
+  .tag.warn{background:var(--accent-soft);color:var(--warn)}
+  .qno{font-size:13px;color:var(--muted);font-weight:700}
+  .spacer{flex:1}
+  .q-en{font-size:clamp(22px,4.5vw,32px);font-weight:900;line-height:1.3;margin:14px 0 6px}
+  .q-zh{color:var(--muted);font-size:15px;margin:0 0 4px}
+  .q-focus{font-size:13px;color:var(--muted);margin:0}
+  .q-focus b{color:var(--ink)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:15px;padding:10px 18px;cursor:pointer;min-height:46px;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.primary{color:#08130e}}
+  .btn.accent{background:var(--accent);border-color:var(--accent);color:#1d1503}
+  .btn.rec.recording{background:var(--danger);border-color:var(--danger);color:#fff;animation:pulse 1.1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.speaking{background:var(--danger);border-color:var(--danger);color:#fff}
+  .iconbtn.speaking{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn svg{width:19px;height:19px;flex:none}
+  .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .answerbox{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:14px 16px;background:var(--panel2);display:none}
+  .answerbox.open{display:block}
+  .answerbox h3{margin:0 0 8px;font-size:14px}
+  .answerbox .full{font-size:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-line}
+  .answerbox ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .answerbox .note{font-size:13px;color:var(--warn);margin-top:8px}
+  .recbox{margin-top:16px;display:none}
+  .recbox.open{display:block}
+  .recbox audio{width:100%}
+  .rec-status{font-size:13px;color:var(--muted)}
+  /* real-mode conversation */
+  .modewrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel2)}
+  .modewrap .mt{font-weight:800;font-size:14px}
+  .modewrap .md{font-size:12.5px;color:var(--muted)}
+  .switch{position:relative;width:52px;height:30px;flex:none;cursor:pointer;padding:0;border:none;background:none;min-height:30px}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s;pointer-events:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .switch input:checked+.track{background:var(--brand)}
+  .switch input:checked+.track::after{transform:translateX(22px)}
+  .switch input:focus-visible+.track{outline:2px solid var(--brand);outline-offset:2px}
+  .chat{margin-top:16px;display:none}
+  .chat.open{display:block}
+  .chat-h{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 10px}
+  .bubbles{display:flex;flex-direction:column;gap:10px}
+  .bubble{max-width:88%;border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.5;animation:bin .25s ease}
+  @keyframes bin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.bubble{animation:none}}
+  .bubble .who{font-size:11.5px;font-weight:800;opacity:.75;margin-bottom:3px}
+  .bubble .zh{display:block;font-size:12.5px;opacity:.78;margin-top:3px}
+  .bubble .playrow{margin-top:8px}
+  .bubble.iv{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .bubble.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  @media (prefers-color-scheme: dark){.bubble.me{color:#08130e}}
+  .bubble.me audio{width:100%;margin-top:6px}
+  .bubble .mini{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;font-size:12.5px;font-weight:800;padding:5px 12px;cursor:pointer;min-height:32px}
+  .bubble .mini.speaking{background:var(--danger);border-color:var(--danger);color:#fff}
+  .chat-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  /* score card */
+  .scorecard{align-self:stretch;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);animation:bin .25s ease}
+  @media (prefers-reduced-motion: reduce){.scorecard{animation:none}}
+  .scorecard .sc-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .scorecard .sc-total{font-size:34px;font-weight:900;line-height:1;color:var(--brand)}
+  .scorecard .sc-total small{font-size:14px;color:var(--muted);font-weight:700}
+  .scorecard .sc-grade{font-weight:900;font-size:13px;padding:3px 12px;border-radius:99px;background:var(--chip);color:var(--brand)}
+  .scorecard .sc-title{font-size:13px;color:var(--muted);font-weight:700}
+  .sc-dim{margin-top:11px}
+  .sc-dim .sc-row{display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .sc-dim .sc-name{width:92px;flex:none;font-weight:800}
+  .sc-dim .sc-bar{flex:1;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+  .sc-dim .sc-bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+  .sc-dim .sc-val{width:36px;text-align:right;font-weight:900;flex:none}
+  .sc-dim .sc-tip{font-size:12.5px;color:var(--muted);margin:3px 0 0}
+  .sc-trans{margin-top:11px;font-size:13px;background:var(--panel2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+  .sc-trans b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+  .sc-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+  .qitem .best{display:inline-block;margin-top:3px;font-size:12px;font-weight:800;color:var(--ok)}
+  .stage-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .donelabel{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;cursor:pointer;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-height:46px}
+  .donelabel input{width:22px;height:22px;accent-color:var(--brand)}
+  .donelabel.done{border-color:var(--ok);color:var(--ok)}
+  /* sections */
+  section.block{margin-top:36px}
+  section.block>h2{font-size:22px;margin:0 0 4px}
+  section.block>p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .rescue-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .rescue-item:first-of-type{border-top:none}
+  .rescue-item .en{font-weight:800;font-size:16px}
+  .rescue-item .zh{color:var(--muted);font-size:13px}
+  .iconbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);cursor:pointer;display:grid;place-items:center;color:var(--brand)}
+  .iconbtn svg{width:20px;height:20px}
+  .pron-item{padding:12px 0;border-top:1px solid var(--line)}
+  .pron-item:first-of-type{border-top:none}
+  .pron-item .w{font-weight:900;font-size:17px}
+  .pron-item .w span{color:var(--brand)}
+  .pron-item p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+  .pron-item p b{color:var(--ink)}
+  /* bank */
+  .bank-group{margin-top:18px}
+  .bank-group h3{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+  .bank-group h3 .cnt{font-size:12px;color:var(--muted);font-weight:500}
+  .qlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .qitem{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;width:100%;font:inherit;color:inherit;min-height:56px}
+  .qitem:hover{border-color:var(--brand)}
+  .qitem .id{font-weight:900;color:var(--brand);font-size:13px;flex:none;padding-top:1px}
+  .qitem .en{font-weight:700;font-size:14.5px;line-height:1.45}
+  .qitem .zh{color:var(--muted);font-size:12.5px}
+  .qitem .check{margin-left:auto;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px}
+  .qitem.done .check{background:var(--ok);border-color:var(--ok)}
+  .qitem.almost .check{border-color:var(--warn);color:var(--warn);background:var(--accent-soft);font-size:15px}
+  .qitem.done{opacity:.82}
+  .qitem.active{outline:2px solid var(--brand)}
+  /* premium */
+  .premium{background:var(--brand2);color:#eafaf3;border-radius:20px;padding:24px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+  @media (prefers-color-scheme: dark){.premium{background:#123528}}
+  @media (max-width:760px){.premium{grid-template-columns:1fr}}
+  .premium h2{margin:0 0 8px;font-size:22px;color:#fff}
+  .premium p{margin:0;font-size:14px;opacity:.88}
+  .premium ul{margin:10px 0 0;padding-left:20px;font-size:14px}
+  .pricebox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:16px;text-align:center}
+  .pricebox .p{font-size:34px;font-weight:900;color:#fff}
+  .pricebox .t{font-size:13px;opacity:.85}
+  .pricebox button{margin-top:12px;width:100%;background:var(--accent);border:none;border-radius:10px;font-weight:900;padding:12px;font-size:15px;color:#1d1503;cursor:pointer;min-height:48px}
+  /* collapsible guide (all long hints / explanations / disclaimer live here) */
+  .guide{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:0 14px}
+  .guide summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;min-height:44px;display:flex;align-items:center;list-style:none}
+  .guide summary::-webkit-details-marker{display:none}
+  .guide summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+  .guide[open ] summary::after{content:"▴"}
+  .guide-body{padding-bottom:12px}
+  .guide-body p{font-size:13px;color:var(--muted);margin:0 0 8px}
+  .guide-body p:last-child{margin-bottom:0}
+  .guide-body p b{color:var(--ink)}
+  /* compact pass: keep 听题→录音→答完了 within one phone screen */
+  @media (max-width:640px){
+    .hero{padding:18px 0 4px}
+    .hero h1{font-size:27px}
+    .hero p.lead{font-size:14px}
+    .statbox{min-width:0;width:100%;padding:12px 14px}
+    .voicebar{margin-top:12px;padding:10px 12px}
+    .filters{margin:14px 0 10px}
+    .stage{padding:14px}
+    .q-en{margin:10px 0 4px}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+    .actions .btn{justify-content:center;padding:10px 8px;font-size:14.5px}
+    .actions #btnRecord{grid-column:1/-1;min-height:56px;font-size:16.5px;order:3}
+    .actions #btnAnswer{grid-column:1/-1;order:4}
+    .modewrap{margin-top:10px;padding:8px 12px}
+    .stage-foot{margin-top:14px;padding-top:12px}
+  }
+  footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>J1 面试模拟<br><em>抽题 · 朗读 · 录音对照</em></h1>
+        <p class="lead">真实题库 <b>50 题</b>（基金会 20 + 雇主 20 + 面签 10），每题都有<b>可听的参考答案录音</b>。练法就三步：<b>听题 → 录音作答 → 点「答完了」</b>，自动打分、面试官还会追问或请你重答。细则在练习卡底部的「使用说明」里。</p>
+      </div>
+      <div class="statbox" aria-label="练习进度">
+        <div class="num"><span id="doneCount">0</span><span style="font-size:16px;color:var(--muted)"> / 50 已练完</span></div>
+        <div class="bar"><i id="progBar" style="width:0%"></i></div>
+        <div class="statrow">
+          <span>基金会 <b id="cntA">0/20</b></span>
+          <span>雇主 <b id="cntB">0/20</b></span>
+          <span>面签 <b id="cntC">0/10</b></span>
+        </div>
+        <div class="statrow">
+          <span>平均分 <b id="avgScore">—</b></span>
+          <span>已评分 <b id="scoredCount">0</b> 题</span>
+          <span style="flex-basis:100%">平均分按每题最高分算；评分只是练习参考，非官方评分。</span>
+        </div>
+        <div class="lbl">进度和分数保存在这台设备上，关掉页面不会丢。</div>
+      </div>
+    </div>
+    <div class="voicebar">
+      <span class="vb-t">🔊 朗读音色</span>
+      <div class="seg" id="voiceSeg" role="group" aria-label="朗读音色选择">
+        <button type="button" data-voice="mix" aria-pressed="true">混搭<small>题目女声 · 面试官男声</small></button>
+        <button type="button" data-voice="f" aria-pressed="false">女声<small>全部用女声</small></button>
+        <button type="button" data-voice="m" aria-pressed="false">男声<small>全部用男声</small></button>
+      </div>
+      <span class="vb-d" id="voiceDesc"></span>
+    </div>
+  </header>
+
+  <nav class="filters" aria-label="题库分类">
+    <button class="pill" data-filter="ALL" aria-pressed="true">全部 <small>50 题</small></button>
+    <button class="pill" data-filter="A" aria-pressed="false">基金会面 · CIEE <small>20 题</small></button>
+    <button class="pill" data-filter="B" aria-pressed="false">雇主面 <small>20 题</small></button>
+    <button class="pill" data-filter="C" aria-pressed="false">签证面签 <small>10 题</small></button>
+    <button class="pill" id="btnUnpracticed" aria-pressed="false">只练没过的</button>
+  </nav>
+
+  <!-- ============ PRACTICE STAGE ============ -->
+  <div class="stage" id="stage">
+    <div class="stage-head">
+      <span class="tag" id="qTag">基金会面</span>
+      <span class="qno" id="qNo">A1 · 第 1 / 50 题</span>
+      <span class="tag warn" id="qStatus">待练</span>
+      <span class="tag" id="qBest" style="display:none"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="btnRandom" type="button">🎲 随机抽一题</button>
+    </div>
+
+    <p class="q-en" id="qEn">—</p>
+    <p class="q-zh" id="qZh">—</p>
+    <p class="q-focus" id="qFocus"></p>
+
+    <div class="actions">
+      <button class="btn primary" id="btnSpeak" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+        听题目（英文朗读）
+      </button>
+      <button class="btn accent" id="btnSpeakSlow" type="button">慢速再听一遍</button>
+      <button class="btn rec" id="btnRecord" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+        <span id="recLabel">开始录音作答</span>
+      </button>
+      <button class="btn" id="btnAnswer" type="button" aria-expanded="false">看参考答案</button>
+    </div>
+    <p class="hint">三步：<b>听题 → 开始录音作答 → 点「答完了」</b>。录音至少说满 <b>2 秒</b>，不点「答完了」面试官不会开口。细则见卡片底部「使用说明」。</p>
+
+    <div class="modewrap">
+      <span class="mt">🎭 真实模式</span>
+      <label class="switch"><input type="checkbox" id="realToggle" checked><span class="track"></span></label>
+      <span class="md">答完后面试官随机<b>追问 / 肯定 / 没听清重答</b>；关掉恢复一题一答。</span>
+    </div>
+
+    <div class="recbox" id="recBox">
+      <p class="rec-status" id="recStatus"></p>
+      <audio id="recAudio" controls></audio>
+      <p class="hint">回放时对照：① 内容要点有没有说全 ② 易错词读音对不对（见下方发音提醒）。小语法、填充词不用管。</p>
+    </div>
+
+    <div class="modewrap">
+      <span class="mt">🗣 语音识别打分</span>
+      <label class="switch"><input type="checkbox" id="srToggle"><span class="track"></span></label>
+      <span class="md">默认关。开后语音会发浏览器厂商识别服务转写，给「内容关键词」打分（详见底部说明）。</span>
+    </div>
+
+    <div class="chat" id="chatBox">
+      <p class="chat-h" id="chatHead">💬 面试对话</p>
+      <div class="bubbles" id="bubbles"></div>
+      <div class="chat-actions" id="chatActions"></div>
+    </div>
+
+    <div class="answerbox" id="answerBox">
+      <h3 id="answerTitle">参考答案</h3>
+      <div class="full" id="answerFull" style="display:none"></div>
+      <ul id="answerPoints"></ul>
+      <div class="note" id="answerNote"></div>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn" id="btnSpeakAnswer" type="button">🔊 听参考答案</button>
+        <button class="btn" id="btnSpeakAnswerSlow" type="button">慢速听参考答案（0.75 倍）</button>
+      </div>
+      <p class="hint" style="margin-top:8px">没答之前也能听；答完出评分卡后这里会自动展开，和自己的录音来回对照。</p>
+    </div>
+
+    <div class="stage-foot">
+      <label class="donelabel" id="doneLabel"><input type="checkbox" id="doneCheck"> 这题练完了</label>
+      <span class="spacer"></span>
+      <button class="btn" id="btnPrev" type="button">← 上一题</button>
+      <button class="btn primary" id="btnNext" type="button">下一题 →</button>
+    </div>
+
+    <details class="guide" id="guideBox">
+      <summary>📖 使用说明（录音 · 打分 · 声明，点开看）</summary>
+      <div class="guide-body">
+        <p><b>录音流程：</b>听题 → 点「开始录音作答」→ 开口答 → 点「答完了 · 停止录音」，面试官才会在你答完后回应；不点「答完了」，面试官不会抢话。录音至少说满 2 秒，太短或没录到声音会提示重录、不触发反应。第一次使用需允许麦克风权限。录音文件只存在本页内存里、不保存，刷新页面即消失（打开下方语音识别开关时除外，见该条）。</p>
+        <p><b>朗读：</b>题目、参考答案、救命句、发音词都是预先录好的音频，不用装任何语音包，点开就有声。没声音先把媒体音量调大（不是铃声音量）；播放中再点一次同一个按钮可以停止；慢速是同一条音频放慢到 0.75 倍。顶部可切换朗读音色（混搭 / 女声 / 男声），选择记在这台设备上。</p>
+        <p><b>真实模式：</b>开着时，答完一题面试官会随机追问、点头肯定，或装作没听清让你再说一遍；追问也有专属录音和评分。面试官只在你点「答完了」之后才开口，录音中、切题时都不会抢答。关掉恢复一题一答。</p>
+        <p><b>打分：</b>答完自动出 100 分评分卡——完整度（录音时长对照参考答案）、流利度（数停顿）、音量/清晰度、内容关键词（语音识别转写后对照要点）。每题最高分记在题库里。分数只作练习参考，不是 CIEE / 雇主 / 签证官的官方评分。纠错只抓内容和单词读音，小语法不用管。</p>
+        <p><b>语音识别打分（默认关）：</b>打开后，答题时浏览器会把你的语音发给浏览器厂商的语音识别服务（如 Chrome 背后的 Google 服务器）转成文字，用来给「内容关键词」一项打分，转写会显示在评分卡上。不打开：这一项不计分，总分按完整度、流利度、音量三项等比折算。录音文件本身始终只在本页内存里、不保存。</p>
+        <p><b>参考答案：</b>参考答案为通用模板，方括号处换成自己的真实信息（姓名、学校、雇主、日期、金额等）再背，别照抄别人的。全部 50 题都有常速 + 慢速录音，跟着当前音色走。</p>
+        <p><b>声明：</b>本工具仅用于面试练习，不构成签证或法律建议，不承诺过签或录用结果。题目来自个人备考题库整理，正式要求以 CIEE、雇主与使领馆的最新通知为准。</p>
+      </div>
+    </details>
+  </div>
+
+  <!-- ============ RESCUE + PRONUNCIATION ============ -->
+  <section class="block">
+    <h2>救命句 &amp; 发音提醒</h2>
+    <p class="sub">听不懂时别硬猜、别沉默——直接用救命句。发音只盯词尾：v、z、-lve、th 咬住，听感立刻不一样。</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>🆘 救命句专区（听不懂时用）</h3>
+        <div id="rescueList"></div>
+        <p class="hint">用法：先说一句救命句争取时间，对方放慢/重复后，抓关键词回答；实在没听懂就再用一次，不要假装听懂乱答。</p>
+      </div>
+      <div class="card">
+        <h3>🔤 发音提醒（实练栽过的词）</h3>
+        <div id="pronList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUESTION BANK ============ -->
+  <section class="block">
+    <h2>全部题库</h2>
+    <p class="sub">点任意一题跳到上方练习。圆圈打勾 = 已练完，与上方进度同步保存。进度保存在这台设备上。</p>
+    <div id="bank"></div>
+  </section>
+
+  <!-- ============ AVOID LIST ============ -->
+  <section class="block">
+    <div class="card">
+      <h3>⚠️ 雇主面试避雷清单</h3>
+      <ul style="margin:0;padding-left:20px;font-size:14.5px">
+        <li>别拿店名开玩笑，更别说老板脾气差。</li>
+        <li>别说你认识面试官或了解他背景——查不到的事别编，编了反而露馅。</li>
+        <li>雇主最看重三样：<b>抗压、动作快、讲卫生</b>。拿具体例子说，别只说“我很努力”。</li>
+        <li>每句开头别加 Okay / Yes 填充词；忘词就停顿一下，跳到下一句接着说。</li>
+        <li>致命词别说反：<b>can't</b>（不能）别用在“我能工作”上；“可以接受”用 <b>fine</b>，不是 available。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ PREMIUM PLACEHOLDER ============ -->
+  <section class="block">
+    <div class="premium">
+      <div>
+        <h2>完整版（即将上线）</h2>
+        <p>免费版含全部 50 题抽题、朗读、录音与进度。完整版将增加：听力专项（听问题→中文复述）、AI 逐句纠音报告、按雇主定制题库、面试前 7 天冲刺计划。</p>
+        <ul>
+          <li>听力题库 + 救命句实战演练（免费版已含真实模式：面试官追问 / 肯定 / 没听清重答）</li>
+          <li>录音自动对照：内容缺项与易错词标红</li>
+          <li>新题库持续更新（更多雇主 / 更多岗位）</li>
+        </ul>
+      </div>
+      <div class="pricebox">
+        <div class="p">$19</div>
+        <div class="t">季卡 · 一个申请季用到底</div>
+        <button type="button" id="btnPremium">完整版上线时通知我</button>
+        <div class="t" style="margin-top:8px">当前为免费版，完整版尚未开放购买</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    J1 面试模拟 · 免费练习版。本页仅作备考练习用途，不构成签证、移民或法律建议，不承诺任何面试、签证或录用结果。题库来源：个人 SWT 备考整理（基金会面 / 雇主面 / 面签常见问题）。
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= DATA: real 50 questions ================= */
+var CATS={A:"基金会面 · CIEE",B:"雇主面",C:"签证面签"};
+var Q=[
+/* ---- A 基金会面 ---- */
+{id:"A1",cat:"A",en:"Why do you want to join the Work and Travel USA program?",zh:"为什么参加这个项目",focus:"动机：练英语、体验文化、丰富简历，别只说赚钱",status:"todo",full:"I want to join this program because it can improve my spoken English and give me an opportunity to enrich my resume and my experience. I can experience American culture and see the real America. I also want to make new friends and see more of the world.",points:["提英语口语（improve my spoken English）","an opportunity——o 开头用 an，别说成 a opportunity","体验美国文化、看真实的美国","交新朋友、看更大的世界"],note:"参考答案，按自己真实情况改。"},
+{id:"A2",cat:"A",en:"What will you do after the program ends?",zh:"项目结束后做什么",focus:"必须明确：短途旅行后回国继续学业",status:"todo",full:"After the program ends, I will travel in America for a few days. Then I will return to China and go back to school to continue my studies.",points:["先短途旅行几天","return to China——return 重音在第二音节，别读成 written","回学校继续学业：continue my studies（studies 尾音 -z 咬住）"],note:"参考答案，按自己真实情况改。"},
+{id:"A3",cat:"A",en:"Have you ever lived away from home before?",zh:"以前离开家生活过吗",focus:"用高中住校经历证明独立生活能力",status:"todo",full:"Yes, of course. In high school, I lived at school independently, so I can solve difficulties by myself. I have the ability to live independently.",points:["live / lived：尾音 v 咬住，别读成 life","solve：sol-ve，-lve 三个音一个都不能吞","高中住校 → 能自己解决困难 → 有独立生活能力"],note:"参考答案，按自己真实情况改。"},
+{id:"A4",cat:"A",en:"What kind of work are you willing to do in the program?",zh:"愿意做什么样的工作",focus:"确认不排斥后厨/体力活，且知道岗位由雇主安排",status:"todo",full:"Yes, I am willing to do kitchen work. I know the job is arranged by the employer, and I am fine with that. I can stand all day, and I am not afraid of hard work. Last summer, I worked as a cashier, and during busy times I could keep up with the work. I am happy to learn new things and help wherever the team needs me.",points:["愿意做厨房帮手这类工作，不怕累","能站一整天、愿意学新东西","明确知道岗位由雇主安排，不是自己挑","可用经历证明：去年暑假做过收银，忙时能顶住"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考方向（据题库整理）：基金会要确认你对后厨/体力活不排斥。"},
+{id:"A5",cat:"A",en:"How will you handle difficulties or homesickness in the USA?",zh:"遇到困难、想家了怎么办",focus:"处理顺序：先自己解决 → 找经理 → 再找基金会",status:"todo",full:"If I have difficulties, I will try to solve them by myself first. If I cannot solve a problem, I will ask my manager for help, and then contact CIEE. In high school, I lived at school, so I can live independently. If I miss home, I will video call my family after work, but it will not affect my job.",points:["先自己想办法解决（solve difficulties by myself）","解决不了找雇主经理，再找基金会 CIEE","想家时和家里视频联系，但不影响工作","证据：高中住校的独立生活经历"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考方向（据题库整理）：基金会要确认你能独立处理问题，不会一有事就跑路。"},
+{id:"A6",cat:"A",en:"What do you know about American culture?",zh:"你对美国文化了解多少",focus:"说具体的：节日、饮食、多元文化，别空喊自由民主",status:"todo",full:"I know American culture is very diverse, with people from many different backgrounds. I am interested in holidays like Thanksgiving and Independence Day, and I know volunteering is common in America. Before, I only saw these things online. In this program, I want to experience the real culture by myself, not just watch it on a screen.",points:["挑 2–3 个具体点：如感恩节/独立日、多元文化、志愿者文化","联系自己的兴趣：想亲身体验而不是只在网上看","落点：这正是参加项目的原因之一"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：具体例子比大词更可信。"},
+{id:"A7",cat:"A",en:"How will you improve your English during the program?",zh:"打算怎么提高英语",focus:"给出具体做法，不要只说多练习",status:"todo",full:"I will speak English as much as I can at work, with my coworkers and customers. After work, I will talk with local friends and watch English videos. I am not afraid of making mistakes. If I do not understand something, I will politely ask people to speak more slowly or repeat it. Practicing every day is the best way to improve.",points:["工作中主动和同事、顾客开口说","下班后和当地朋友交流、看英文内容","不怕说错，听不懂就用救命句请对方放慢"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A8",cat:"A",en:"What is your major? What are you studying?",zh:"学什么专业",focus:"专业 + 学校 + 年级，一句话说清",status:"todo",full:"My major is [your major]. I am a [year]-year student at [your university] in China. This program is different from my major, but it gives me a chance to use English in real life and see a different culture, which is also important for my future.",points:["专业一句话说清（换成自己的专业）","学校 + 年级（换成自己的）","可补一句专业和这次经历的关系"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：与自我介绍里的说法保持一致。"},
+{id:"A9",cat:"A",en:"Why did you choose this program instead of just traveling?",zh:"为什么不直接去旅游",focus:"区别在工作体验与文化融入，不只是观光",status:"todo",full:"Traveling is only sightseeing. You see a place for a few days, and then you leave. Working is different. With a job, I live in the local community, work with local people, and really understand their life and culture. It also improves my English much faster, and this experience is valuable for my resume and my personal growth.",points:["旅游只是看，工作能真正融入当地生活","通过工作练英语、理解文化更深","这段经历对简历和成长更有价值"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A10",cat:"A",en:"How will you balance work and travel?",zh:"怎么平衡打工和旅行",focus:"工作优先，旅行放在工作期结束后",status:"todo",full:"Work always comes first. During the work period, I will follow my schedule and focus on my job. I plan to travel only after the work period ends, during my legal stay. I will never miss work because of travel. For me, the job is the main purpose of this program, and travel is just a small extra at the end.",points:["工作期间以工作为主，按排班走","旅行主要安排在项目结束后的合法停留期","不会因为旅行耽误上班"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：基金会最怕只想玩不想干活。"},
+{id:"A11",cat:"A",en:"What will you do if you don't like your job?",zh:"不喜欢这份工作怎么办",focus:"先适应沟通，绝不能说直接辞职走人",status:"todo",full:"First, I will give myself time to get used to the job. Many things feel hard at the beginning and become easier later. If there is a real problem, I will talk with my manager first. If we still cannot solve it, I will contact CIEE and follow the right process. I will never just quit and leave without permission.",points:["先坚持适应一段时间，很多不习惯会慢慢好","有具体问题先和经理沟通","实在解决不了联系基金会按流程处理，不擅自离岗"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A12",cat:"A",en:"Do you understand you must work and cannot just travel?",zh:"知道必须打工、不能只旅行吗",focus:"明确确认理解项目规则",status:"todo",full:"Yes, I understand. This is a work and travel program, so I must work first. I will complete my job during the work period, and travel only in my free time or after the job ends. I take this rule seriously, and I am ready to work hard.",points:["明确回答 Yes, I understand","复述规则：先完成工作，旅行在工作之余/结束后","态度认真，别开玩笑"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：这是确认题，答得干脆最重要。"},
+{id:"A13",cat:"A",en:"How will you support yourself before your first paycheck?",zh:"第一个月工资没发之前靠什么生活",focus:"证明带了足够的生活费，不会断粮",status:"todo",full:"I have prepared enough money for the first month, before my first paycheck. The money comes from my family's support and my own savings. I know I need to pay the housing deposit and daily expenses, like food and transportation. So I will not have money problems at the beginning.",points:["已准备足够的生活费覆盖第一个月","说清来源：家庭支持/自己积蓄","知道要付住宿押金和日常开销"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：数字别乱编，按自己真实准备说。"},
+{id:"A14",cat:"A",en:"Have you ever traveled abroad before?",zh:"以前出过国吗",focus:"如实回答，没有也不扣分",status:"todo",full:"No, I have never traveled abroad before. This will be my first trip to another country. That is why I am preparing carefully: I practice English every day and learn the program rules. I am a little nervous, but I am more excited. I lived at school in high school, so I believe I can take good care of myself.",points:["如实说有或没有","没有的话补一句：所以更期待这次体验，也做了充分准备","别编造出境记录"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：诚实第一。"},
+{id:"A15",cat:"A",en:"What will you miss most about home?",zh:"最想念家里的什么",focus:"真实温和即可，别演得离不开家",status:"todo",full:"I will miss my family's cooking the most, and the time we spend together at dinner. But I lived at school for years in high school, so I am used to living away from home. I will share my new experiences with my family in video calls, so they can see America together with me.",points:["家里的饭菜、和家人相处的时间","补一句：会想念，但住校多年已经习惯独立生活","落点积极：也会把新鲜事分享给家人"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A16",cat:"A",en:"How do you plan to make friends in the USA?",zh:"打算怎么在美国交朋友",focus:"主动社交的具体场景",status:"todo",full:"I will be friendly and active. At work, I will talk with my coworkers and help them when they are busy. I will also join local activities and community events. There will be students from many countries in this program, and I would love to talk with them and learn about their cultures. I will not just stay alone with my phone.",points:["和同事相处、参加当地活动","主动开口聊天，不躲在手机里","和各国参加项目的同学交流"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A17",cat:"A",en:"What would you do if you got sick in the USA?",zh:"在美国生病了怎么办",focus:"流程：休息/就医 + 通知经理 + 用保险",status:"todo",full:"If I get sick, I will tell my manager first and ask for leave. I will not force myself to work, especially in the kitchen, because that is not safe for the food or for other people. Then I will go to a clinic. The program includes medical insurance, so I can use it. If it is serious, I will contact CIEE for help.",points:["先通知经理请假，别硬撑上班（尤其后厨）","去诊所就医，项目有医疗保险","严重情况联系基金会协助"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A18",cat:"A",en:"Why should we choose you for this program?",zh:"为什么选你",focus:"用证据说话：独立、能吃苦、守时",status:"todo",full:"I think I am a good choice for three reasons. First, I am independent: I lived at school in high school and can solve problems by myself. Second, I never give up: for example, [give your own example of something you kept doing every day for a long time]. Third, I work hard: last summer, I worked as a cashier and stayed calm and fast during rush hours.",points:["独立：高中住校、能自己解决问题","能坚持：举一个自己长期坚持的例子","工作态度：做过收银，忙时顶得住"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：把自我介绍里的素材换个角度再用。"},
+{id:"A19",cat:"A",en:"What are your strengths and weaknesses?",zh:"优点和缺点",focus:"缺点要真实但不致命，且有改进动作",status:"todo",full:"My strengths are that I learn fast, I work hard, and I do not give up easily. For example, I practice [your long-term habit] every day and never miss a day. My weakness is my English listening. Sometimes I cannot catch fast speech. But I am working on it: I practice listening and speaking every day, and I will use this program to improve.",points:["优点：坚持、学得快、抗压（各配一个小例子）","缺点：英语听力还在提高——正在每天练习","缺点后面必须跟改进动作"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"A20",cat:"A",en:"Do you know what your job is? Can you describe it?",zh:"知道自己的工作内容吗，能描述一下吗",focus:"说清岗位名称、工作内容与地点",status:"todo",full:"Yes. I will work as [your position] at [employer] in [city, state]. My work includes [your main duties]. I will work from [start date] to [end date]. I know the work can be busy, especially at peak times, and I am ready for that.",points:["岗位名称按自己 offer 说","工作内容说 2–3 项主要的","地点与雇主名称要说准，别张冠李戴"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：按自己实际岗位填写，别背别人的。"},
+/* ---- B 雇主面 ---- */
+{id:"B1",cat:"B",en:"Tell me about yourself.",zh:"自我介绍（约 40 秒）",focus:"姓名 → 专业学校 → 经历 → 坚持的证据 → 可工作时间 → 意愿",status:"todo",full:"Hello, my name is [Your Name]. Please call me [your English name].\nI am a [year]-year student majoring in [your major] at [your university] in China.\nLast summer, I worked as a [part-time job]. I learned to work fast and stay friendly when it is busy.\nI am a hardworking person. For example, [give your own example of something you kept doing every day and never gave up]. That is how I work — I keep going until the job is done.\nI can work from [start date] to [end date].\nI want this job because I want to learn [the work] and improve my English. Thank you for your time.",points:["结构别乱：名字→专业→经历→性格证据→时间→意愿","坚持的证据换成自己的真实例子","结尾 Thank you for your time 别丢"],note:"通用模板，方括号换成自己的信息。出声背，每天 10 遍。"},
+{id:"B2",cat:"B",en:"Why do you want to work at [employer]?",zh:"为什么想来这家雇主工作",focus:"地点吸引 + 岗位匹配，别拿店名开玩笑",status:"todo",full:"First, I think this job is very good for me. [City] is a popular place with many different cultures, and I think it will be very interesting for me. Also, I am a very hardworking person. I read the job requirements. The job needs hardworking people, and I am one of them. I can stay patient and keep working until the job is done. I will do my best.",points:["雇主名称读准，提前查读音","先说地点与文化的吸引，再说自己匹配要求","绝不拿店名开玩笑"],note:"通用模板，城市换成自己 offer 上的地点。"},
+{id:"B3",cat:"B",en:"Do you have any kitchen experience?",zh:"有后厨经验吗",focus:"诚实说没有，但学得快——千万别撒谎",status:"todo",full:"No, I don't have any kitchen experience. Last summer, I worked as a cashier. I learned to work fast and stay friendly when it is busy. But I learn new things very fast. For example, I can figure out problems by myself. I am confident I can overcome difficulties. I think there will be no problem for me. I can do it.",points:["第一句诚实：No, I don't have any kitchen experience","马上补可迁移能力：收银练出的快和稳","can 后面不加 to；卡住就停顿，别用 yes 填空"],note:"参考答案，按自己真实情况改。"},
+{id:"B4",cat:"B",en:"Can you work under pressure during rush hours?",zh:"高峰期能顶住压力吗",focus:"雇主最看重的一题：用收银高峰期的真实例子",status:"todo",full:"Yes, I can work under pressure. Last summer, I worked as a cashier. During rush hours, I stayed at my post and worked fast until the line was gone. I never left early. I stay calm and keep going.",points:["先给结论，再给例子，最后表态","最后一句统一现在时：I stay calm and keep going","句子之间停顿一下，别连成一串"],note:"参考答案，按自己真实情况改。"},
+{id:"B5",cat:"B",en:"Can you do this job? / Are you able to do this job?",zh:"你能胜任这份工作吗",focus:"短答 + 一句证明，光说 Yes 太短",status:"todo",full:"Yes, of course. I can do it. Last summer, I worked as a cashier. I learned to work fast and stay friendly when it is busy.",points:["I can do 后面要加 it","答完结论必须补一句证明（收银经历）","别只说一个 Yes 就停"],note:"参考答案，按自己真实情况改。"},
+{id:"B6",cat:"B",en:"When are you available? / Can you work from [start date] to [end date]?",zh:"什么时候能工作",focus:"日期一句话说准，致命词别说反",status:"todo",full:"I am available from [start date] to [end date].",points:["千万别说成 I can't work——can't 是致命错误","日期读准，序数词词尾 th 咬住","月份别读错，提前练熟自己的日期"],note:"通用模板，日期换成自己 offer 上的。"},
+{id:"B7",cat:"B",en:"The pay and housing terms are in your offer. Is that fine for you?",zh:"薪资和住宿按 offer，能接受吗",focus:"确认题：fine，不是 available",status:"todo",full:"Yes, that is fine for me.",points:["“可以接受”用 fine","available 是“我有空”，用在这里就答错了","不用加 of course，干脆利落"],note:"通用模板，薪资与住宿数字以自己 offer 为准。"},
+{id:"B8",cat:"B",en:"What will you do after the program ends?",zh:"工作结束后打算干什么",focus:"与 A2 同题，雇主版注意第一句的读法",status:"todo",full:"First, I'll travel in America for a few days.\nThen I'll return to China and go back to school to continue my studies.",points:["国家说 America，别说 American（美国人）、更别说 Australia","First 别读成 faster；用 I'll 不用 I will，连读不容易错","studies 尾音咬住；是 continue my studies，不是 finish my study"],note:"还差第一句没过，重点练第一句。"},
+{id:"B9",cat:"B",en:"When does the training start?",zh:"培训什么时候开始（这是你反问雇主的问题）",focus:"反问环节：主动问培训，显得认真",status:"todo",full:"Excuse me, may I ask a question? When does the training start, and how many days does it take? I want to be ready before my first shift. Thank you very much.",points:["这是反问句，面试结尾被问“有什么问题”时用","问完认真听日期，必要时重复确认","可备选第二问：B10 第一天带什么"],note:"反问题参考说法（据要点扩写）：面试结尾被问“有什么问题”时，照这段问即可。培训期最长 5 天、时薪 $7.50（据备考整理）。"},
+{id:"B10",cat:"B",en:"What should I bring on my first day?",zh:"第一天上班要带什么（反问雇主）",focus:"反问环节：问清第一天要带的东西",status:"todo",full:"Excuse me, one more question. What should I bring on my first day? Do I need to bring my passport and my job offer papers? And should I wear non-slip shoes? Thank you.",points:["这是反问句，展示你做事有准备","听清回答：证件、防滑鞋、工作服等","别在反问环节问薪资假期，先问上岗实务"],note:"反问题参考说法（据要点扩写）：展示你做事有准备；听清回答里的证件、防滑鞋、工作服等，别在反问环节先问薪资假期。"},
+{id:"B11",cat:"B",en:"Can you stand all day and work long shifts?",zh:"能站一整天、上长班吗",focus:"明确能，并给一个体力/经历佐证",status:"todo",full:"Yes, I can. I am young and healthy, and standing is not a problem for me. Last summer, I worked as a cashier, and I also stood for long hours every day, so I am used to it. I can work long shifts, including weekends and holidays, because I know those are the busiest days.",points:["明确回答 Yes, I can","佐证：收银也是长时间站立，已经习惯","可补：年轻、体力没问题，愿意上长班"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"B12",cat:"B",en:"What shifts can you work?",zh:"能上哪个班次",focus:"按自己可上班次如实说，别承诺做不到的",status:"todo",full:"I can work flexible shifts. Evenings and weekends are fine for me. I know the restaurant is busiest at dinner time, so I am happy to work from twelve to ten if you need me. If the schedule changes, I will do my best to follow it.",points:["如实说可上班次（如 12:00–22:00，以自己排班为准）","表达灵活：evenings and weekends are fine","别把话说满到自己做不到"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：班次按自己真实情况说。"},
+{id:"B13",cat:"B",en:"Do you know basic food safety, like washing your hands?",zh:"懂基本食品安全吗，比如洗手",focus:"卫生是雇主三大看重之一，具体动作说出来",status:"todo",full:"Yes, I know the basics. I wash my hands before work, after touching raw food, and after touching trash. I keep raw and cooked food separate, and I wear gloves when I handle food. I also keep my hair tied and my nails short. Clean hands and a clean kitchen are very important in a restaurant.",points:["勤洗手：上岗前、接触生食后、摸脸/垃圾后","生熟分开、食材按温存放","戴手套、头发束好，指甲剪短"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：讲卫生要落到具体动作。"},
+{id:"B14",cat:"B",en:"What would you do if a coworker needed help during a busy time?",zh:"忙的时候同事求助怎么办",focus:"先帮人，但不丢下自己手头的关键活",status:"todo",full:"I will help them right away if I can. In a busy kitchen, we are a team. First, I check my own work: if my food is safe for a moment, I go and help. If we are both too busy, I will ask the manager or team leader to help us arrange the work. Nobody can do everything alone during rush hours.",points:["先快速判断自己手头是否能放一放","能帮就立刻帮，团队优先","两边都急时喊领班协调，别自己硬扛"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"B15",cat:"B",en:"How do you handle fast-paced work?",zh:"节奏很快的工作怎么应付",focus:"方法 + 例子：分优先级、手不停、保持冷静",status:"todo",full:"I stay calm and do one thing at a time, in the right order. First, I think about what is most urgent, then I work fast without stopping. Last summer, as a cashier, the line sometimes got very long. I kept working quickly and stayed friendly until the line was gone. Being busy does not scare me. I just focus.",points:["方法：分清先后顺序，一件一件快速完成","例子：收银高峰期排长队时怎么处理","保持冷静，越忙越不能乱"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：与 B4 呼应，但别背同一段。"},
+{id:"B16",cat:"B",en:"Are you willing to learn the rule book and recipe book?",zh:"愿意背规则手册和菜谱吗",focus:"明确愿意，并说打算怎么学",status:"todo",full:"Yes, of course. I am willing to learn the rule book and the recipe book. After work, I will read them again and take notes. If I do not understand something, I will ask my coworkers or my manager. I have a good memory and strong patience, so studying a book carefully is no problem for me.",points:["明确 Yes, of course","方法：下班后复习、做笔记、不懂就问","可用自己长期坚持的例子类比记性与毅力"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"B17",cat:"B",en:"Do you plan to find a second job?",zh:"打算找二工吗",focus:"如实但分主次：本职工作永远优先",status:"todo",full:"To be honest, I may look for a second job if I have free time. But this job is always my first priority. I will only take a second job if the schedules never conflict, and I will never be late or too tired for my work here because of it. My main purpose is to do this job well.",points:["如实回答自己的打算，别撒谎","强调：这份工作是第一优先，排班不冲突才会考虑","别表现得会为了二工耽误本职"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"B18",cat:"B",en:"Why should I hire you?",zh:"为什么要雇你",focus:"雇主版 A18：抗压、快、卫生、坚持",status:"todo",full:"Because I match what this job needs. First, I can work under pressure: as a cashier, I stayed fast and calm during rush hours. Second, I work quickly, and I do not stop until the job is done. Third, I care about hygiene and follow rules carefully. I also never give up: I keep practicing [your long-term habit] every day. I will bring the same attitude to your team.",points:["对着雇主三大看重说：抗压、动作快、讲卫生","每个点配半句例子，别只喊口号","收尾：I will do my best 不是证据，少用"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点。"},
+{id:"B19",cat:"B",en:"Can you lift heavy boxes?",zh:"能搬重箱子吗",focus:"如实回答体力情况，注意安全姿势",status:"todo",full:"Yes, I can lift heavy boxes. I am young and in good health. I know I should lift with my legs, not my back, to stay safe. If a box is too heavy for one person, I will ask a coworker to lift it together with me. Working safely is important, and I will not take risks.",points:["如实说能搬的范围（按自己体力，别逞强乱报数）","补一句：会用正确姿势，太重会找人一起抬","安全意识反而加分"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：重量数字按真实情况说，别编。"},
+{id:"B20",cat:"B",en:"What would you do if you made a mistake in the kitchen?",zh:"后厨出了错怎么办",focus:"三步：立刻承认 → 马上补救 → 报告领班",status:"todo",full:"I will tell my manager right away and say sorry. I will never hide a mistake, especially with food. If the food is not safe anymore, I will throw it away and make it again. Then I will remember the lesson and be more careful, so the same mistake does not happen twice.",points:["第一时间承认，不遮掩（尤其食品安全问题）","立刻补救：如食材污染马上丢弃重做","报告领班并记住教训，下次不犯"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：参考要点：诚实+补救是唯一正确答案。"},
+/* ---- C 签证面签 ---- */
+{id:"C1",cat:"C",en:"Why do you want to go to the United States?",zh:"为什么去美国",focus:"目的明确：参加 SWT 项目，工作+文化体验",status:"todo",full:"I want to join the Summer Work and Travel program. I will work for an American employer during my summer vacation, experience American culture, and improve my English. After the program, I will return to China and continue my studies.",points:["一句话：参加 Summer Work and Travel 项目","工作体验 + 文化交流 + 练英语","别提移民倾向，别说想留在美国"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点：回答短、准、一致。非签证建议，请以官方要求为准。"},
+{id:"C2",cat:"C",en:"What will you do in the United States?",zh:"去美国干什么",focus:"工作岗位 + 项目结束后短途旅行",status:"todo",full:"I will work as [your position] at [employer] in [city, state]. My job includes [your main duties]. After the work period ends, I will travel for a few days, and then return to China on time.",points:["在雇主处做暑期工作（说岗位名称）","工作期结束后短途旅行几天","然后按时回国"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"},
+{id:"C3",cat:"C",en:"Where will you work? Who is your employer?",zh:"在哪工作、雇主是谁",focus:"城市、州、雇主全名必须背准",status:"todo",full:"My employer is [employer] in [city, state]. I will work there as [your position]. My work is [your main duties]. I will work from [start date] to [end date].",points:["城市 + 州按自己 offer 说","雇主全名一字不差","岗位名称与 offer 一致"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点：与 DS 表格和 offer 信息保持一致。"},
+{id:"C4",cat:"C",en:"How long will you stay in the United States?",zh:"待多久",focus:"工作期 + 旅行期，总时长说清",status:"todo",full:"I will stay in the United States for about three and a half months. I will work from [start date] to [end date]. After that, I will travel for a few days, and I will return to China before my new semester starts. I will not stay longer than the program allows.",points:["工作期起止日期按自己 offer 说准","之后旅行几天、何时回国","总停留不超过项目允许期限"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点：日期与材料一致最重要。"},
+{id:"C5",cat:"C",en:"What is your major? What year are you in?",zh:"什么专业、大几",focus:"与在读证明一致",status:"todo",full:"My major is [your major], and I am a [year]-year student. I study at [your university] in China. My next semester begins after I return home, so this trip will not affect my studies.",points:["专业 + 年级按自己真实情况","学校全名说得出","别与材料上的信息冲突"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"},
+{id:"C6",cat:"C",en:"Who is paying for your trip?",zh:"谁出钱",focus:"资金来源清楚：父母支持/家庭积蓄",status:"todo",full:"My trip is paid for by my parents. They support my education and this program, and our family savings cover my travel, the housing deposit, and my living costs before my first paycheck. I also have some savings of my own.",points:["如实说：父母/家庭支持（按真实情况）","金额与存款证明对得上","别临时改口"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"},
+{id:"C7",cat:"C",en:"Do you have any relatives in the United States?",zh:"在美国有亲戚吗",focus:"如实回答，有就是有",status:"todo",full:"No, I do not have any relatives in the United States. My whole family lives in China. I am going to the United States only for this program, and I will come back to China after it ends.",points:["如实回答，没有就干脆说 No","有的话如实说明关系","隐瞒被查出比有亲戚严重得多"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点：诚实第一。"},
+{id:"C8",cat:"C",en:"Will you return to China after the program? Why?",zh:"项目结束后回国吗，为什么",focus:"回国约束力：学业未完成是最硬的理由",status:"todo",full:"Yes, I will return to China after the program. My studies are not finished: I am only a [year]-year student, and I must go back to my university to continue my degree. My family is also in China. I will travel for a few days after work ends, and then fly home before the new semester.",points:["明确 Yes，并给出回国时间","理由：学业未完成，要回校继续读书","家人和学业都在国内"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"},
+{id:"C9",cat:"C",en:"Have you ever been to the United States before?",zh:"以前去过美国吗",focus:"如实回答",status:"todo",full:"No, I have never been to the United States before. This is my first trip to America. I have never applied for a U.S. visa before either. I am excited about this program, and I will follow all the rules and return to China on time.",points:["如实说去过或没去过","去过就简单说时间和目的","与签证记录一致，别隐瞒"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"},
+{id:"C10",cat:"C",en:"What will you do after you return to China?",zh:"回国后干什么",focus:"继续学业，规划具体",status:"todo",full:"After I return to China, I will go back to my university and continue my studies in [your major]. I still have [number] more years to finish my degree. In the future, I want to work in [your field] in China, and I hope this experience will help my English and my career.",points:["回学校继续完成学业","可补一句未来的学习/职业规划","规划越具体越可信"],note:"参考答案全文（据要点扩写，可直接照着录音跟读；细节按自己真实情况改）：面签参考要点。"}
+];
+
+var RESCUE=[
+{en:"Could you please speak more slowly?",zh:"能请您说慢一点吗？",core:true},
+{en:"Could you please repeat that?",zh:"能请您再说一遍吗？",core:true},
+{en:"Sorry, I didn't catch that. Could you say it again?",zh:"抱歉我没听清，能再说一次吗？"},
+{en:"Could you rephrase the question, please?",zh:"能换个说法问吗？"},
+{en:"Let me think for a moment.",zh:"让我想一下。（争取思考时间，别干站着沉默）"}
+];
+
+var PRON=[
+{w:"live / lived",bad:"读成 life，词性都变了",tip:"短音 i，词尾 <b>v</b> 咬住；lived 的 <b>-vd</b> 连读出声。连读三遍：live, lived, lived。"},
+{w:"solve",bad:"被听成 so",tip:"<b>sol-ve</b> 两个音节，-lve 三个音一个不能吞。练：solve difficulties ×3。"},
+{w:"studies",bad:"读成 study",tip:"词尾 <b>-z</b> 要嗡出来，不是 s。continue my <b>studies</b> 整句连读。"},
+{w:"return",bad:"被听成 written",tip:"重音在第二音节 re-<b>TURN</b>，t 咬住。练：return to China ×3。"},
+{w:"an opportunity",bad:"说成 a opportunity",tip:"o 开头用 <b>an</b>；断音 op-por-<b>TU</b>-ni-ty，慢读三遍。"},
+{w:"fifteenth",bad:"th 音被吞",tip:"fif-<b>teenth</b> 舌尖抵齿缝送气出 th；说日期时序数词词尾别吞。"},
+{w:"employer",bad:"说成 employee（员工）",tip:"<b>em-PLOY-er</b> 重音在第二音节；employer 是雇主，employee 是员工，别说反。"}
+];
+
+/* ================= 真实模式：面试官反应（追问为每题专属，口吻按类别区分） ================= */
+var FU={
+A1:{en:"Good. And what do you hope to bring back to China from this experience?",zh:"不错。那你希望从这次经历里带回中国的是什么？"},
+A2:{en:"Okay. And will you start your new semester right after you get back?",zh:"好。你回来之后会马上开始新学期吗？"},
+A3:{en:"I see. Was it hard at first to live away from your parents?",zh:"明白了。刚开始离开父母生活，难吗？"},
+A4:{en:"All right. Would you also be fine with cleaning work and washing dishes?",zh:"好。那打扫卫生、洗碗这类活你也愿意做吗？"},
+A5:{en:"Okay. And if the problem is too big for you, who would you contact first?",zh:"好。如果问题太大你解决不了，你会先联系谁？"},
+A6:{en:"Interesting. Is there one American holiday you would really like to experience?",zh:"有意思。有没有一个美国节日是你特别想亲身体验的？"},
+A7:{en:"Good plan. Do you practice English with anyone right now?",zh:"计划不错。你现在有和谁练英语吗？"},
+A8:{en:"I see. Does your major connect with this program in any way?",zh:"明白了。你的专业和这个项目有什么联系吗？"},
+A9:{en:"Fair point. So what can a job give you that a trip cannot?",zh:"有道理。那工作能给你什么，是旅游给不了的？"},
+A10:{en:"Okay. And where would you most like to travel after work ends?",zh:"好。工作结束后你最想去哪儿旅行？"},
+A11:{en:"Good. Would you tell your manager first, or call CIEE first?",zh:"好。你会先告诉经理，还是先打给 CIEE？"},
+A12:{en:"Right. And do you know what happens if you quit your job without permission?",zh:"对。那你知道没经过允许就辞职会有什么后果吗？"},
+A13:{en:"Okay. Roughly how much money are you planning to bring with you?",zh:"好。你大概打算带多少钱去？"},
+A14:{en:"I see. So this will be your first trip abroad. Are you nervous about it?",zh:"明白了。这将是你第一次出国，紧张吗？"},
+A15:{en:"That's sweet. How often do you plan to call your family?",zh:"挺暖心的。你打算多久给家里打一次电话？"},
+A16:{en:"Good. Are you usually the one who starts a conversation?",zh:"好。你平时是主动开启话题的那种人吗？"},
+A17:{en:"Right. Do you know how to use the program's medical insurance?",zh:"对。你知道怎么用项目配的医疗保险吗？"},
+A18:{en:"Okay. Can you give me one example that shows you don't give up easily?",zh:"好。能举一个例子证明你不容易放弃吗？"},
+A19:{en:"I see. And how are you working on your listening right now?",zh:"明白了。那你现在是怎么练听力的？"},
+A20:{en:"Good. And when does that job start, and where exactly is it?",zh:"好。那份工作什么时候开始，具体在哪儿？"},
+B1:{en:"Nice to meet you. You mentioned your part-time job. What was the busiest time there like?",zh:"很高兴认识你。你提到做过兼职，那儿最忙的时候是什么样？"},
+B2:{en:"Okay. Have you ever worked in a restaurant before?",zh:"好。你以前在餐厅工作过吗？"},
+B3:{en:"That's honest, I appreciate it. How fast do you usually learn a new job?",zh:"很诚实，我欣赏。你学一份新工作一般要多久？"},
+B4:{en:"Good. And what do you do when the line gets really long?",zh:"好。队伍排得很长的时候你会怎么做？"},
+B5:{en:"All right. Can you give me an example of something you learned quickly?",zh:"好。能举个例子，说说你快速学会过的东西吗？"},
+B6:{en:"Perfect. Will you arrive before your start date?",zh:"很好。你会在开始日期之前到达吗？"},
+B7:{en:"Great. Do you have any questions about the pay or the housing?",zh:"很好。关于工资和住宿，你有什么问题吗？"},
+B8:{en:"Okay. So you travel first, then go home. When does your school start again?",zh:"好。也就是先旅行再回国。你学校什么时候开学？"},
+B9:{en:"Good question. Training starts on your first day here, and it takes up to five days.",zh:"问得好。培训从你上班第一天开始，最多 5 天。"},
+B10:{en:"Good question. Bring your passport and your job offer papers, and wear non-slip shoes.",zh:"问得好。带上护照和 offer 文件，穿防滑鞋。"},
+B11:{en:"Good. How about weekends and holidays? Those are our busiest days.",zh:"好。周末和节假日呢？那是我们最忙的时候。"},
+B12:{en:"Okay. Our shifts are usually twelve to ten. Does that work for you?",zh:"好。我们班次一般是 12 点到 22 点，你可以吗？"},
+B13:{en:"Right. Let me ask you this: when should you wash your hands in the kitchen?",zh:"对。我问你：在后厨什么时候应该洗手？"},
+B14:{en:"Good answer. And what if you are busy with your own work at that moment?",zh:"答得好。那如果你当时自己手头正忙呢？"},
+B15:{en:"Okay. What do you do first when three things need you at the same time?",zh:"好。三件事同时找上你时，你先做哪件？"},
+B16:{en:"Good. How would you study the recipe book? Walk me through it.",zh:"好。你会怎么学菜谱？给我讲讲你的方法。"},
+B17:{en:"I understand. But let me be clear: would a second job ever make you late for a shift here?",zh:"我理解。但我把话说清：二工会不会让你在这儿上班迟到？"},
+B18:{en:"All right. What is the one thing you do better than most people?",zh:"好。你有哪一样是做得比大多数人好的？"},
+B19:{en:"Okay. Our boxes can be twenty or thirty pounds. Still fine for you?",zh:"好。我们的箱子有 20 到 30 磅（约 9–14 公斤），你还行吗？"},
+B20:{en:"Good. And would you tell me right away, even if nobody saw the mistake?",zh:"好。就算没人看见你犯错，你也会马上告诉我吗？"},
+C1:{en:"For what program, exactly?",zh:"具体是什么项目？"},
+C2:{en:"What is your job title there?",zh:"你的岗位名称是什么？"},
+C3:{en:"How did you find this employer?",zh:"你是怎么找到这个雇主的？"},
+C4:{en:"And on what date will you return to China?",zh:"你具体哪一天回中国？"},
+C5:{en:"When does your next semester begin?",zh:"你下学期什么时候开学？"},
+C6:{en:"What do your parents do for a living?",zh:"你父母是做什么工作的？"},
+C7:{en:"Do you have any friends studying in the United States?",zh:"你有朋友在美国读书吗？"},
+C8:{en:"What will you do in China after you graduate?",zh:"你毕业后在中国打算做什么？"},
+C9:{en:"Have you ever applied for a U.S. visa before?",zh:"你以前申请过美国签证吗？"},
+C10:{en:"Will this trip affect your studies in any way?",zh:"这趟行程会不会影响你的学业？"}
+};
+var ACK=[ /* 赞同肯定 */
+{en:"That sounds great. Thank you.",zh:"听起来很棒，谢谢。"},
+{en:"Good, thank you. That answers my question.",zh:"好，谢谢，这正是我想问的。"},
+{en:"Okay, perfect. Thanks for explaining that.",zh:"好的，很完美，谢谢你的说明。"},
+{en:"I see. That makes sense. Thank you.",zh:"明白了，很合理，谢谢。"},
+{en:"Wonderful. Thanks, that's very clear.",zh:"太好了，谢谢，你说得很清楚。"},
+{en:"All right, good. Thank you for that.",zh:"好的，不错，谢谢。"}];
+var MISS=[ /* 没听清 */
+{en:"Sorry, could you say that again?",zh:"抱歉，能再说一遍吗？"},
+{en:"Sorry, I didn't catch that. Could you repeat it, please?",zh:"抱歉我没听清，能请你重复一遍吗？"},
+{en:"Hmm, could you speak a little slower, please?",zh:"嗯，能请你说慢一点吗？"},
+{en:"Sorry, one more time? A bit slower this time.",zh:"抱歉，再说一次？这次慢一点。"},
+{en:"I'm sorry, I missed that. Could you say it once more?",zh:"抱歉我漏听了，能再说一次吗？"},
+{en:"Could you repeat that for me, please?",zh:"能请你为我重复一遍吗？"}];
+var CLOSE=[ /* 追问答完后的收尾 */
+{en:"Great, thank you. That's all for this question.",zh:"很好，谢谢。这道题就到这里。"},
+{en:"Perfect, thanks. Let's move on.",zh:"完美，谢谢。我们继续下一题。"},
+{en:"Okay, good. Thank you for the details.",zh:"好的，不错，谢谢你补充的细节。"},
+{en:"All right, thank you. Next question.",zh:"好的，谢谢。下一题。"},
+{en:"Wonderful, thanks. That's everything I needed.",zh:"太好了，谢谢，我需要的都了解了。"},
+{en:"Good, thank you. Let's continue.",zh:"好，谢谢。我们继续。"}];
+
+/* ================= STATE ================= */
+var KEY="j1-mock-progress-v1";
+var done={};
+try{
+  var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(saved&&typeof saved==="object"){done=saved;}
+  else{Q.forEach(function(q){if(q.status==="passed")done[q.id]=true;});}
+}catch(e){Q.forEach(function(q){if(q.status==="passed")done[q.id]=true;});}
+var filter="ALL",onlyTodo=false,currentId="A1";
+var byId={};Q.forEach(function(q){byId[q.id]=q;});
+
+/* ================= 打分历史（存本机 localStorage） =================
+   scores[qid] = {best: 最高分, tries: 练习次数}；追问回答单独记在 qid+":fu"，不混进题目最高分。 */
+var SKEY="j1-mock-scores-v1",scores={};
+try{var ssv=JSON.parse(localStorage.getItem(SKEY)||"null");if(ssv&&typeof ssv==="object")scores=ssv;}catch(e){}
+function saveScores(){try{localStorage.setItem(SKEY,JSON.stringify(scores));}catch(e){}}
+function gradeOf(t){return t>=90?"优秀":(t>=80?"良好":(t>=70?"合格":"再练练"));}
+
+/* ================= 音色选择（用户自主切换，存本机） =================
+   mix = 原组合：朗读（题目/答案/救命句/发音词）女声、面试官男声
+   f   = 全部女声：朗读用原女声文件，面试官用补录的女声版（-f 后缀）
+   m   = 全部男声：面试官用原男声文件，朗读用补录的男声版（-m 后缀） */
+var VKEY="j1-mock-voice-v1",voiceMode="mix";
+try{var vm=localStorage.getItem(VKEY);if(vm==="f"||vm==="m"||vm==="mix")voiceMode=vm;}catch(e){}
+function readingSrc(base){return "assets/audio/"+base+(voiceMode==="m"?"-m":"")+".mp3";}
+function ivSrc(base){return "assets/audio/"+base+(voiceMode==="f"?"-f":"")+".mp3";}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+function visible(){return Q.filter(function(q){return (filter==="ALL"||q.cat===filter)&&(!onlyTodo||!done[q.id]);});}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2200);}
+
+/* ================= 预录音频播放（不依赖设备语音包） =================
+   全部朗读内容已在页面制作时录成音频文件（assets/audio/*.mp3），点按钮用 Audio 播放，
+   手机没装英文语音包也能出声。慢速不另录一份：同一条音频用 playbackRate 0.75 播放。
+   播放中按钮变红显示「停止播放」，再点一次即停；点别的朗读按钮会先停当前这条；切题自动停。 */
+var AU={el:null,playing:false,btn:null,src:"",rate:1};
+var STOP_ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+function getAudio(){
+  if(!AU.el){
+    AU.el=new Audio();
+    AU.el.preload="auto";
+    AU.el.addEventListener("loadedmetadata",function(){try{AU.el.playbackRate=AU.rate||1;}catch(e){}});
+    AU.el.addEventListener("ended",function(){AU.playing=false;setBtnPlaying(null,false);});
+    AU.el.addEventListener("error",function(){
+      if(!AU.playing)return;
+      AU.playing=false;setBtnPlaying(null,false);
+      toast("音频没加载出来，检查一下网络后再点一次");
+    });
+  }
+  return AU.el;
+}
+function setBtnPlaying(btn,on){
+  var b=on?btn:(btn||AU.btn);
+  if(!b)return;
+  if(on){
+    if(AU.btn&&AU.btn!==b)setBtnPlaying(AU.btn,false);
+    AU.btn=b;
+    if(b.getAttribute("data-orig-html")===null)b.setAttribute("data-orig-html",b.innerHTML);
+    b.classList.add("speaking");
+    b.innerHTML=STOP_ICON+(b.classList.contains("iconbtn")?"":" 停止播放");
+  }else{
+    b.classList.remove("speaking");
+    var orig=b.getAttribute("data-orig-html");
+    if(orig!==null)b.innerHTML=orig;
+    if(AU.btn===b)AU.btn=null;
+  }
+}
+function stopSpeak(){
+  if(AU.el&&AU.playing){try{AU.el.pause();}catch(e){}}
+  AU.playing=false;AU.src="";
+  setBtnPlaying(null,false);
+}
+function playAudio(src,rate,btn){
+  if(AU.playing&&btn&&AU.btn===btn){stopSpeak();toast("已停止播放");return;}
+  stopSpeak();
+  var el=getAudio();
+  AU.src=src;AU.rate=rate||1;AU.playing=true;
+  el.src=src;
+  try{el.playbackRate=AU.rate;}catch(e){}
+  if(btn)setBtnPlaying(btn,true);
+  var p=el.play();
+  if(p&&typeof p.catch==="function"){
+    p.catch(function(){
+      if(AU.src!==src)return;
+      AU.playing=false;setBtnPlaying(btn,false);
+      toast("音频没播出来，再点一次试试");
+    });
+  }
+}
+function qAudio(q){return readingSrc("q-"+q.id.toLowerCase());}
+
+/* ================= RENDER: STAGE ================= */
+var els={};
+["qTag","qNo","qStatus","qBest","qEn","qZh","qFocus","answerBox","answerTitle","answerFull","answerPoints","answerNote","doneCheck","doneLabel","recBox","recAudio","recStatus","recLabel","btnRecord","btnAnswer","chatBox","bubbles","chatActions"].forEach(function(id){els[id]=document.getElementById(id);});
+
+function renderStage(){
+  var q=byId[currentId];if(!q)return;
+  var list=visible();var idx=list.indexOf(q);
+  els.qTag.textContent=CATS[q.cat];
+  els.qNo.textContent=q.id+" · 本组第 "+(idx>=0?idx+1:"—")+" / "+list.length+" 题";
+  var st=done[q.id]?"已练完":"待练";
+  els.qStatus.textContent=st;
+  var bs=scores[q.id];
+  if(bs&&bs.best>0){els.qBest.style.display="";els.qBest.textContent="最高分 "+bs.best+" · "+gradeOf(bs.best);}
+  else{els.qBest.style.display="none";els.qBest.textContent="";}
+  els.qEn.textContent=q.en;
+  els.qZh.textContent=q.zh;
+  els.qFocus.innerHTML="考什么：<b></b>";els.qFocus.querySelector("b").textContent=q.focus;
+  els.doneCheck.checked=!!done[q.id];
+  els.doneLabel.classList.toggle("done",!!done[q.id]);
+  /* answer */
+  els.answerBox.classList.remove("open");els.btnAnswer.textContent="看参考答案";els.btnAnswer.setAttribute("aria-expanded","false");
+  if(q.full){els.answerFull.style.display="block";els.answerFull.textContent=q.full;els.answerTitle.textContent="参考答案（换成自己的信息）";}
+  else{els.answerFull.style.display="none";els.answerFull.textContent="";els.answerTitle.textContent="参考答案要点";}
+  els.answerPoints.innerHTML="";
+  q.points.forEach(function(p){var li=document.createElement("li");li.textContent=p;els.answerPoints.appendChild(li);});
+  els.answerNote.textContent=q.note||"";
+  /* recording reset */
+  stopSpeak(); /* 切题时停掉上一题的朗读并复位按钮 */
+  stopRec(true);els.recBox.classList.remove("open");
+  resetChat(); /* 切题清空上一题的对话流 */
+  /* bank highlight */
+  document.querySelectorAll(".qitem").forEach(function(el){el.classList.toggle("active",el.dataset.id===currentId);});
+}
+function step(dir){
+  var list=visible();if(!list.length)return;
+  var i=list.indexOf(byId[currentId]);
+  if(i<0){currentId=list[0].id;}
+  else{currentId=list[(i+dir+list.length)%list.length].id;}
+  renderStage();
+  document.getElementById("stage").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ================= RENDER: PROGRESS + BANK ================= */
+function renderProgress(){
+  var n=Object.keys(done).filter(function(k){return done[k]&&byId[k];}).length;
+  document.getElementById("doneCount").textContent=n;
+  document.getElementById("progBar").style.width=(n/50*100)+"%";
+  ["A","B","C"].forEach(function(c){
+    var tot=Q.filter(function(q){return q.cat===c;}).length;
+    var d=Q.filter(function(q){return q.cat===c&&done[q.id];}).length;
+    document.getElementById("cnt"+c).textContent=d+"/"+tot;
+  });
+  renderScoreStats();
+}
+function renderScoreStats(){
+  var keys=Object.keys(scores).filter(function(k){return k.indexOf(":")<0&&byId[k]&&scores[k].best>0;});
+  var avgEl=document.getElementById("avgScore"),cntEl=document.getElementById("scoredCount");
+  if(!avgEl||!cntEl)return;
+  if(keys.length){
+    var sum=0;keys.forEach(function(k){sum+=scores[k].best;});
+    avgEl.textContent=Math.round(sum/keys.length)+" 分";
+    cntEl.textContent=keys.length;
+  }else{avgEl.textContent="—";cntEl.textContent="0";}
+}
+function renderBank(){
+  var bank=document.getElementById("bank");bank.innerHTML="";
+  ["A","B","C"].forEach(function(c){
+    var qs=Q.filter(function(q){return q.cat===c;});
+    var d=qs.filter(function(q){return done[q.id];}).length;
+    var g=document.createElement("div");g.className="bank-group";
+    var h=document.createElement("h3");h.innerHTML="";h.textContent=CATS[c]+" ";
+    var cnt=document.createElement("span");cnt.className="cnt";cnt.textContent="已练完 "+d+" / "+qs.length;h.appendChild(cnt);
+    g.appendChild(h);
+    var list=document.createElement("div");list.className="qlist";
+    qs.forEach(function(q){
+      var b=document.createElement("button");b.type="button";b.className="qitem"+(done[q.id]?" done":(q.status==="almost"?" almost":""));b.dataset.id=q.id;
+      b.innerHTML='<span class="id"></span><span><span class="en"></span><br><span class="zh"></span></span><span class="check">'+(done[q.id]?"✓":(q.status==="almost"?"◐":""))+"</span>";
+      b.querySelector(".id").textContent=q.id;
+      b.querySelector(".en").textContent=q.en;
+      b.querySelector(".zh").textContent=q.zh+"";
+      var bsc=scores[q.id];
+      if(bsc&&bsc.best>0){
+        var mid=b.querySelector(".zh").parentNode;
+        mid.appendChild(document.createElement("br"));
+        var bd=document.createElement("span");bd.className="best";bd.textContent="最高 "+bsc.best+" 分 · "+gradeOf(bsc.best);
+        mid.appendChild(bd);
+      }
+      b.addEventListener("click",function(){
+        filter="ALL";onlyTodo=false;syncPills();
+        currentId=q.id;renderStage();
+        document.getElementById("stage").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      list.appendChild(b);
+    });
+    g.appendChild(list);bank.appendChild(g);
+  });
+}
+function renderAll(){renderProgress();renderBank();renderStage();}
+
+/* ================= RESCUE + PRON ================= */
+(function(){
+  var rl=document.getElementById("rescueList");
+  RESCUE.forEach(function(r,ri){
+    var d=document.createElement("div");d.className="rescue-item";
+    d.innerHTML='<div style="flex:1"><div class="en"></div><div class="zh"></div></div>';
+    d.querySelector(".en").textContent=r.en+(r.core?" ★":"");
+    d.querySelector(".zh").textContent=r.zh+(r.core?"（题库原句，优先练这两句）":"");
+    var btn=document.createElement("button");btn.className="iconbtn";btn.type="button";btn.setAttribute("aria-label","朗读救命句");
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+    btn.addEventListener("click",function(){playAudio(readingSrc("rescue-"+(ri+1)),1,btn);});
+    d.appendChild(btn);rl.appendChild(d);
+  });
+  var pl=document.getElementById("pronList");
+  PRON.forEach(function(p,pi){
+    var d=document.createElement("div");d.className="pron-item";
+    d.innerHTML='<div class="w"></div><p class="bad"></p><p class="tip"></p>';
+    d.querySelector(".w").textContent=p.w;
+    d.querySelector(".bad").textContent="常见错法："+p.bad;
+    d.querySelector(".tip").innerHTML=p.tip;
+    var btn=document.createElement("button");btn.className="btn";btn.type="button";btn.style.marginTop="8px";btn.style.minHeight="40px";btn.style.padding="6px 14px";btn.style.fontSize="13px";
+    btn.textContent="🔊 听正确读法";
+    btn.addEventListener("click",function(){playAudio(readingSrc("pron-"+(pi+1)),1,btn);});
+    d.appendChild(btn);pl.appendChild(d);
+  });
+})();
+
+/* ================= RECORDING =================
+   面试官反应触发门禁（修「还没回答，面试官就说出来」）：
+   原 bug：旧版在 MediaRecorder.onstop 里无条件触发反应——onstop 不分来源，
+   切题/页面渲染走 stopRec 的程序性停止、浏览器自动停止、上一段录音延迟到达的
+   onstop（与新录音共用全局 curCtx/chunks，会串话误触）都会被当成「用户答完了」；
+   且没有最短时长校验，误触的零点几秒空录音也能触发；也没有防抖。
+   现在：只有用户在录音中手动点「答完了 · 停止录音」这一个入口能放行，
+   且录音 ≥2 秒、确有音频数据才触发；每次录音有独立 sessionId，
+   被取消/过期的 onstop 一律忽略；每个 session 最多触发一次反应。 */
+var mr=null,chunks=[],stream=null,recording=false,starting=false,finishing=false,recStart=0,timer=null;
+var pendingCtx="main",missCount=0;
+var recSession=0,manualFinish=false;
+var MIN_REC_MS=2000;
+function resetRecBtn(){
+  recording=false;clearInterval(timer);
+  els.btnRecord.classList.remove("recording");
+  els.recLabel.textContent="开始录音作答";
+}
+function stopRec(silent){
+  /* 程序性停止（切题、渲染、切换分类等）：作废当前 session，绝不触发面试官反应 */
+  recSession++;manualFinish=false;finishing=false;starting=false;
+  srAbort();
+  var old=mr;mr=null;chunks=[];
+  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+  resetRecBtn();
+  if(old){try{old.stop();}catch(e){}} /* 它的 onstop 会因 session 已过期被忽略 */
+  if(!silent)els.recStatus.textContent="";
+}
+function finishRecording(){
+  /* 唯一能触发面试官反应的入口：用户手动点「答完了 · 停止录音」 */
+  if(!recording||finishing||!mr)return;
+  finishing=true;manualFinish=true;
+  els.recLabel.textContent="正在整理录音…";
+  srFinish();
+  try{mr.stop();}catch(e){finishing=false;manualFinish=false;resetRecBtn();}
+}
+els.btnRecord.addEventListener("click",function(){
+  if(finishing||starting)return; /* 防连点：启动/收尾进行中不重复响应 */
+  if(recording){finishRecording();return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast("这个浏览器不支持录音，换 Chrome 试试");return;}
+  starting=true;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    starting=false;
+    var mySession=++recSession;
+    var myCtx=pendingCtx;pendingCtx="main";
+    manualFinish=false;finishing=false;
+    chunks=[];stream=s;
+    var recorder=new MediaRecorder(s);mr=recorder;
+    recorder.ondataavailable=function(e){if(mySession===recSession&&e.data&&e.data.size)chunks.push(e.data);};
+    recorder.onstop=function(){
+      if(mr===recorder)mr=null;
+      if(mySession!==recSession){
+        /* 已被切题/取消作废的旧录音：不碰新录音的状态，更不触发反应 */
+        if(stream===s){s.getTracks().forEach(function(t){t.stop();});stream=null;}
+        return;
+      }
+      if(stream===s){s.getTracks().forEach(function(t){t.stop();});stream=null;}
+      resetRecBtn();
+      var wasManual=manualFinish;manualFinish=false;finishing=false;
+      if(!wasManual){
+        /* 录音是被系统/浏览器自动停掉的，不是用户点「答完了」：不触发反应 */
+        toast("录音中断了，没录到，再答一次");
+        return;
+      }
+      var dur=Date.now()-recStart;
+      var blob=chunks.length?new Blob(chunks,{type:recorder.mimeType||"audio/webm"}):null;
+      if(!blob||!blob.size||dur<MIN_REC_MS){
+        toast("没录到，再答一次（至少说满 2 秒）");
+        return;
+      }
+      els.recAudio.src=URL.createObjectURL(blob);
+      els.recBox.classList.add("open");
+      var sec=Math.max(1,Math.round(dur/1000));
+      els.recStatus.textContent="录好了（"+sec+" 秒），点播放回放对照 👇 面试官马上回应。";
+      handleAnswer(myCtx,mySession,blob,dur); /* 打分 + 面试官反应的统一出口，内部按 session 防抖，只跑一次 */
+    };
+    recorder.start();srBegin(mySession);recording=true;recStart=Date.now();
+    els.btnRecord.classList.add("recording");
+    els.recLabel.textContent="录音中 0 秒 · 点「答完了 · 停止录音」结束";
+    timer=setInterval(function(){els.recLabel.textContent="录音中 "+Math.round((Date.now()-recStart)/1000)+" 秒 · 点「答完了 · 停止录音」结束";},500);
+  }).catch(function(){starting=false;toast("麦克风没打开：请在浏览器里允许麦克风权限后重试");});
+});
+
+/* ================= 打分系统 =================
+   触发条件与面试官反应相同：只有通过录音门禁的有效录音（手动点「答完了」+ ≥2 秒 + 有音频数据）
+   才会走到 handleAnswer。100 分制，四个维度加权：完整度 25（录音时长 vs 参考答案预期时长）、
+   流利度 30（波形静音段分析）、音量/清晰度 15（有声帧平均音量）、内容关键词 30
+   （语音识别转写后匹配参考要点关键词）。某维度拿不到数据（如设备不支持语音识别、录音解码失败）
+   就不计入，总分按其余维度权重等比折算，卡片上如实标注，绝不假装识别/分析过。
+   分数仅作练习参考，非官方评分。 */
+/*__SCORE_CORE_START__ 纯函数区：只吃采样数组出数，不碰 DOM，便于独立验证 */
+function analyzeWave(samples,sampleRate){
+  /* 20ms 一帧算 RMS；阈值取 max(0.012, 峰值*0.18)；掐掉首尾静音后，
+     内部 ≥300ms 的静音段记一次停顿，≥800ms 记一次长停顿。 */
+  var frameLen=Math.max(1,Math.floor(sampleRate*0.02));
+  var n=Math.floor(samples.length/frameLen);
+  if(n<5)return null;
+  var rms=[],peak=0,i,j;
+  for(i=0;i<n;i++){
+    var s=0;
+    for(j=0;j<frameLen;j++){var v=samples[i*frameLen+j];s+=v*v;}
+    var r=Math.sqrt(s/frameLen);rms.push(r);if(r>peak)peak=r;
+  }
+  var thr=Math.max(0.012,peak*0.18);
+  var first=-1,last=-1;
+  for(i=0;i<n;i++){if(rms[i]>=thr){if(first<0)first=i;last=i;}}
+  if(first<0)return {noVoice:true,avgRMS:0,pauseRatio:1,pauses:0,longPauses:0};
+  var vSum=0,vCnt=0;
+  for(i=first;i<=last;i++){if(rms[i]>=thr){vSum+=rms[i];vCnt++;}}
+  var pauses=0,longPauses=0,pauseFrames=0,run=0;
+  for(i=first;i<=last;i++){
+    if(rms[i]<thr){run++;}
+    else{if(run>=15){pauses++;pauseFrames+=run;if(run>=40)longPauses++;}run=0;}
+  }
+  if(run>=15){pauses++;pauseFrames+=run;if(run>=40)longPauses++;}
+  return {noVoice:false,avgRMS:vCnt?vSum/vCnt:0,pauseRatio:pauseFrames/(last-first+1),pauses:pauses,longPauses:longPauses};
+}
+function fluencyScore(a){
+  if(!a||a.noVoice)return 5;
+  var s=100-Math.min(55,a.pauseRatio*120)-Math.min(30,a.longPauses*7)-Math.min(12,Math.max(0,a.pauses-a.longPauses)*2);
+  return Math.max(5,Math.round(s));
+}
+function volumeScore(a){
+  if(!a||a.noVoice)return 5;
+  var s=(a.avgRMS-0.008)/(0.085-0.008)*100;
+  return Math.round(Math.min(100,Math.max(8,s)));
+}
+function completenessScore(durSec,expSec){
+  if(!(expSec>0))return 0;
+  var r=durSec/expSec,s;
+  if(r<0.4)s=55*(r/0.4);
+  else if(r<0.75)s=55+(r-0.4)/0.35*35;
+  else if(r<=1.6)s=100;
+  else if(r<=2.5)s=100-(r-1.6)/0.9*18;
+  else s=Math.max(68,82-(r-2.5)*6);
+  return Math.round(s);
+}
+/*__SCORE_CORE_END__ */
+
+var KW_STOP={the:1,and:1,for:1,you:1,your:1,yours:1,will:1,that:1,this:1,with:1,from:1,have:1,has:1,had:1,can:1,cannot:1,not:1,but:1,are:1,was:1,were:1,would:1,should:1,could:1,there:1,their:1,they:1,them:1,then:1,than:1,what:1,when:1,where:1,which:1,while:1,about:1,after:1,before:1,being:1,been:1,into:1,over:1,under:1,just:1,like:1,more:1,most:1,other:1,others:1,some:1,such:1,only:1,also:1,very:1,really:1,dont:1,doesnt:1,didnt:1,isnt:1,arent:1,wont:1,cant:1,ill:1,ive:1,youre:1,lets:1,get:1,got:1,make:1,made:1,one:1,two:1,first:1,back:1,well:1,much:1,many:1,know:1,think:1,going:1,want:1,need:1,needs:1,keep:1,still:1,even:1,way:1,ways:1,day:1,days:1,said:1,say:1,see:1,look:1,come:1,goes:1,per:1,etc:1};
+function expectedSeconds(q){
+  /* 预期时长：有定稿全文按词数 ÷ 2.3 词/秒估算（正常语速约 140 词/分）；
+     没有全文的按要点条数估（每条要点约说 6 秒）。 */
+  if(q.full){
+    var n=q.full.split(/\s+/).filter(function(w){return /[A-Za-z]/.test(w);}).length;
+    return Math.min(75,Math.max(8,n/2.3));
+  }
+  return Math.min(30,Math.max(12,q.points.length*6));
+}
+function keywordsFor(q){
+  /* 从定稿全文（没有则从要点里的英文片段）抽内容关键词：去停用词、去重、最多 14 个 */
+  var src=q.full||q.points.join(" ");
+  var toks=src.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/);
+  var seen={},out=[];
+  toks.forEach(function(w){
+    w=w.replace(/^'+|'+$/g,"");
+    if(w.length<4||KW_STOP[w]||seen[w])return;
+    seen[w]=1;out.push(w);
+  });
+  return out.slice(0,14);
+}
+function kwHit(tset,kw){
+  if(tset[kw])return true;
+  if(tset[kw+"s"]||tset[kw+"es"])return true;
+  if(kw.length>3&&kw.charAt(kw.length-1)==="s"&&tset[kw.slice(0,-1)])return true;
+  if(kw.length>4&&kw.slice(-3)==="ies"&&tset[kw.slice(0,-3)+"y"])return true;
+  return false;
+}
+function decodeSamples(blob){
+  /* 把录音 blob 解码成单声道采样数组；解码失败返回 null（流利度/音量两项就不计入，不编数） */
+  return new Promise(function(resolve){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||!blob.arrayBuffer){resolve(null);return;}
+    var ctx=decodeSamples._ctx||(decodeSamples._ctx=new AC());
+    blob.arrayBuffer().then(function(buf){
+      ctx.decodeAudioData(buf.slice(0),function(audio){
+        var ch0=audio.getChannelData(0),out=ch0,i;
+        if(audio.numberOfChannels>1){
+          var ch1=audio.getChannelData(1);out=new Float32Array(ch0.length);
+          for(i=0;i<ch0.length;i++)out[i]=(ch0[i]+ch1[i])/2;
+        }
+        resolve({samples:out,sampleRate:audio.sampleRate});
+      },function(){resolve(null);});
+    },function(){resolve(null);});
+  });
+}
+/* ---- 语音识别（内容关键词维度）：与 MediaRecorder 同时启动，只在浏览器原生支持时才有 ---- */
+var SR_SUPPORTED=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+/* 语音识别默认关：浏览器厂商的识别服务会收到语音音频，必须用户在页面上主动打开开关才启用，
+   开关旁已写明这一点；录音文件本身不经过它、只在本页内存里。选择存本机。 */
+var SRKEY="j1-mock-sr-v1",srOptIn=false;
+try{srOptIn=localStorage.getItem(SRKEY)==="1";}catch(e){}
+var SR={rec:null,session:-1,text:"",error:"",ended:true,started:false};
+function srBegin(session){
+  SR.session=session;SR.text="";SR.error="";SR.ended=false;SR.started=false;SR.rec=null;
+  if(!srOptIn||!SR_SUPPORTED)return;
+  try{
+    var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var rec=new R();SR.rec=rec;
+    rec.lang="en-US";rec.continuous=true;rec.interimResults=false;
+    rec.onresult=function(ev){
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        if(ev.results[i].isFinal)SR.text+=ev.results[i][0].transcript+" ";
+      }
+    };
+    rec.onerror=function(ev){SR.error=(ev&&ev.error)||"error";};
+    rec.onend=function(){SR.ended=true;};
+    rec.start();SR.started=true;
+  }catch(e){SR.rec=null;SR.ended=true;}
+}
+function srFinish(){if(SR.rec&&SR.started){try{SR.rec.stop();}catch(e){}}}
+function srAbort(){if(SR.rec){try{SR.rec.abort();}catch(e){}SR.rec=null;}SR.ended=true;}
+function srWait(session){
+  /* 等识别收尾（最长 1.6 秒），免得转写还没回来就计分 */
+  return new Promise(function(resolve){
+    if(!SR_SUPPORTED||SR.session!==session||!SR.started){resolve();return;}
+    var t=0,iv=setInterval(function(){
+      t+=100;
+      if(SR.ended||t>=1600){clearInterval(iv);resolve();}
+    },100);
+  });
+}
+function buildScoreCard(q,isFu,dims,total,transcript){
+  if(currentId!==q.id)return; /* 分析期间切了题：分数已存，卡片不串到新题的对话里 */
+  els.chatBox.classList.add("open");
+  var card=document.createElement("div");card.className="scorecard";
+  var head=document.createElement("div");head.className="sc-head";
+  var tot=document.createElement("span");tot.className="sc-total";tot.innerHTML=total+' <small>/ 100</small>';
+  var gr=document.createElement("span");gr.className="sc-grade";gr.textContent=gradeOf(total);
+  var ti=document.createElement("span");ti.className="sc-title";ti.textContent=(isFu?"追问回答评分":"本题评分")+" · "+q.id;
+  head.appendChild(tot);head.appendChild(gr);head.appendChild(ti);card.appendChild(head);
+  dims.forEach(function(d){
+    var wrap=document.createElement("div");wrap.className="sc-dim";
+    var row=document.createElement("div");row.className="sc-row";
+    var nm=document.createElement("span");nm.className="sc-name";nm.textContent=d.name;
+    var bar=document.createElement("span");bar.className="sc-bar";
+    var fill=document.createElement("i");fill.style.width=(d.score==null?0:d.score)+"%";bar.appendChild(fill);
+    var val=document.createElement("span");val.className="sc-val";val.textContent=d.score==null?"—":d.score;
+    row.appendChild(nm);row.appendChild(bar);row.appendChild(val);wrap.appendChild(row);
+    var tip=document.createElement("p");tip.className="sc-tip";
+    tip.textContent=(d.score==null?("未计入总分："+(d.na||"")+" "):"")+d.tip;
+    wrap.appendChild(tip);card.appendChild(wrap);
+  });
+  if(transcript){
+    var tb=document.createElement("div");tb.className="sc-trans";
+    var b=document.createElement("b");b.textContent="语音识别听到的你说的话（关键词就是拿它对照的）：";tb.appendChild(b);
+    tb.appendChild(document.createTextNode(transcript));card.appendChild(tb);
+  }
+  var note=document.createElement("p");note.className="sc-note";
+  note.textContent="练习参考分：按录音时长、停顿、音量和关键词估算，不是 CIEE / 雇主 / 签证官的官方评分。最高分会记在题库里。";
+  card.appendChild(note);
+  els.bubbles.appendChild(card);
+  /* 出评分卡后自动展开参考答案区：听参考答案录音和自己的录音对照 */
+  els.answerBox.classList.add("open");
+  els.btnAnswer.textContent="收起参考答案";els.btnAnswer.setAttribute("aria-expanded","true");
+  try{card.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}
+}
+function scoreAnswer(ctx,session,blob,durMs){
+  var q=byId[currentId];if(!q)return Promise.resolve();
+  var isFu=(ctx==="fu");
+  return Promise.all([decodeSamples(blob),srWait(session)]).then(function(res){
+    var wave=null;
+    if(res[0]){try{wave=analyzeWave(res[0].samples,res[0].sampleRate);}catch(e){wave=null;}}
+    var expSec=isFu?Math.max(6,expectedSeconds(q)*0.5):expectedSeconds(q);
+    var durSec=durMs/1000,ratio=durSec/expSec;
+    var dims=[];
+    /* 1) 完整度 */
+    var compTip;
+    if(ratio<0.75)compTip="只说了 "+Math.round(durSec)+" 秒，参考答案约 "+Math.round(expSec)+" 秒——把要点说全再停，别急着收尾。";
+    else if(ratio>1.6)compTip="说了 "+Math.round(durSec)+" 秒，有点长；面试时控制在 "+Math.round(expSec)+" 秒上下，简洁更稳。";
+    else compTip="时长刚好，继续保持这个节奏。";
+    dims.push({name:"完整度",w:25,score:completenessScore(durSec,expSec),tip:compTip});
+    /* 2) 流利度 + 3) 音量/清晰度（同一份波形分析） */
+    if(wave&&!wave.noVoice){
+      var fluTip;
+      if(wave.longPauses>0)fluTip="有 "+wave.longPauses+" 次长停顿（≥0.8 秒）。卡住时先用救命句或 Let me think 争取时间，别干停着。";
+      else if(wave.pauseRatio>0.18)fluTip="停顿占比约 "+Math.round(wave.pauseRatio*100)+"%，偏高；试着把短句连成整句说，别一个词一个词蹦。";
+      else fluTip="节奏流畅，停顿控制得不错。";
+      dims.push({name:"流利度",w:30,score:fluencyScore(wave),tip:fluTip});
+      var vs=volumeScore(wave),volTip;
+      if(vs<60)volTip="声音偏小：把手机拿近些（离嘴约 20 厘米）、找个安静点的地方再答。";
+      else if(vs<85)volTip="音量基本够，再大声一点会更清楚。";
+      else volTip="音量清晰，没问题。";
+      dims.push({name:"音量/清晰度",w:15,score:vs,tip:volTip});
+    }else{
+      dims.push({name:"流利度",w:30,score:null,na:"这段录音没分析出声音（太安静或格式不支持）。",tip:"对着麦克风用正常音量再答一次，就能测流利度。"});
+      dims.push({name:"音量/清晰度",w:15,score:null,na:"这段录音没分析出声音（太安静或格式不支持）。",tip:"录音时离麦克风近一点、声音大一点。"});
+    }
+    /* 4) 内容关键词 */
+    var transcript="";
+    if(!srOptIn){
+      dims.push({name:"内容关键词",w:30,score:null,na:"未开启语音识别打分。",tip:"想按内容关键词打分，打开练习卡上的「语音识别打分」开关；开启后你的语音会发给浏览器厂商的识别服务转成文字。"});
+    }else if(!SR_SUPPORTED){
+      dims.push({name:"内容关键词",w:30,score:null,na:"此设备不支持语音识别。",tip:"换 Chrome 浏览器打开本页并开启语音识别打分，就能转写你说的话、对照参考要点关键词计分。"});
+    }else{
+      transcript=(SR.session===session?SR.text:"").trim();
+      if(transcript){
+        var kws=keywordsFor(q),tset={},hit=[],missed=[];
+        transcript.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).forEach(function(w){if(w)tset[w]=1;});
+        kws.forEach(function(kw){(kwHit(tset,kw)?hit:missed).push(kw);});
+        var cov=kws.length?hit.length/kws.length:0;
+        var ks=Math.round(100*Math.min(1,cov/0.7));
+        var kTip=missed.length?("关键词命中 "+hit.length+"/"+kws.length+"，漏了："+missed.slice(0,4).join(", ")+"——下次记得带上。"):("关键词命中 "+hit.length+"/"+kws.length+"，要点基本都说到了。");
+        dims.push({name:"内容关键词",w:30,score:ks,tip:kTip});
+      }else{
+        dims.push({name:"内容关键词",w:30,score:null,na:"语音识别这次没成功"+(SR.error?"（"+SR.error+"）":"")+"。",tip:"在安静环境、靠近麦克风再答一次，识别会更准。"});
+      }
+    }
+    /* 总分：只按有数据的维度加权，再折算到 100 分 */
+    var wsum=0,ssum=0;
+    dims.forEach(function(d){if(d.score!=null){wsum+=d.w;ssum+=d.score*d.w;}});
+    var total=wsum?Math.round(ssum/wsum):0;
+    var key=isFu?q.id+":fu":q.id;
+    var ent=scores[key]||{best:0,tries:0};
+    ent.tries++;if(total>ent.best)ent.best=total;scores[key]=ent;saveScores();
+    buildScoreCard(q,isFu,dims,total,transcript);
+    renderScoreStats();renderBank();
+    if(!isFu&&currentId===q.id){
+      els.qBest.style.display="";els.qBest.textContent="最高分 "+ent.best+" · "+gradeOf(ent.best);
+    }
+  });
+}
+var answerHandled={};
+function handleAnswer(ctx,session,blob,durMs){
+  /* 有效录音的统一出口：先出「你的回答」气泡，再打分出卡，最后面试官反应。按 session 防抖，只跑一次。 */
+  if(session!=null){if(answerHandled[session])return;answerHandled[session]=true;}
+  if(realMode)addMyBubble();
+  scoreAnswer(ctx,session,blob,durMs).then(function(){
+    onAnswerRecorded(ctx,session);
+  },function(){
+    onAnswerRecorded(ctx,session);
+  });
+}
+
+/* ================= 真实模式：对话流 =================
+   只有通过录音门禁（手动点「答完了」+ 时长 ≥2 秒 + 有音频数据）的录音才会走到这里，
+   且按 sessionId 防抖：同一段录音最多触发一次反应。
+   反应延迟约 0.65 秒（像真人反应），面试官按概率出反应：
+   追问 40% / 赞同 40% / 没听清 20%，同种反应不连出、台词轮换不重复；
+   同一题「没听清」最多连出一次。追问答完给收尾台词，再引导下一题。 */
+var realMode=true,lastKind=null,usedReactions={};
+function pickKind(){
+  var pool=["fu","fu","ack","ack","miss"];
+  var k=pool[Math.floor(Math.random()*pool.length)];
+  if(k===lastKind&&Math.random()<0.65)k=pool[Math.floor(Math.random()*pool.length)];
+  lastKind=k;return k;
+}
+function pickLine(arr,prefix){
+  var used=usedReactions[prefix]||(usedReactions[prefix]=[]);
+  var avail=[];arr.forEach(function(_,i){if(used.indexOf(i)<0)avail.push(i);});
+  if(!avail.length){used.length=0;arr.forEach(function(_,i){avail.push(i);});}
+  var i=avail[Math.floor(Math.random()*avail.length)];used.push(i);
+  return {line:arr[i],src:ivSrc(prefix+"-"+(i+1))};
+}
+function addBubble(who,en,zh,src){
+  els.chatBox.classList.add("open");
+  var b=document.createElement("div");b.className="bubble "+(who==="iv"?"iv":"me");
+  var w=document.createElement("div");w.className="who";w.textContent=who==="iv"?"面试官 Interviewer":"你 You";b.appendChild(w);
+  var t=document.createElement("div");t.textContent=en;b.appendChild(t);
+  if(zh){var z=document.createElement("span");z.className="zh";z.textContent=zh;b.appendChild(z);}
+  if(src){
+    var row=document.createElement("div");row.className="playrow";
+    var btn=document.createElement("button");btn.type="button";btn.className="mini";btn.textContent="🔊 再听一遍";
+    btn.addEventListener("click",function(){playAudio(src,1,btn);});
+    row.appendChild(btn);b.appendChild(row);
+  }
+  els.bubbles.appendChild(b);
+  try{b.scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}
+  return b;
+}
+function addMyBubble(){
+  var b=addBubble("me","（你的录音回答）","");
+  var a=document.createElement("audio");a.controls=true;if(els.recAudio.src)a.src=els.recAudio.src;b.appendChild(a);
+}
+function clearActions(){els.chatActions.innerHTML="";}
+function addAction(label,primary,fn){
+  var btn=document.createElement("button");btn.type="button";btn.className="btn"+(primary?" primary":"");btn.textContent=label;
+  btn.addEventListener("click",fn);els.chatActions.appendChild(btn);return btn;
+}
+function markDoneAndNext(){
+  if(!done[currentId]){done[currentId]=true;save();renderProgress();renderBank();}
+  step(1);
+}
+function onAnswerRecorded(ctx,sessionId){
+  if(!realMode)return;
+  if(sessionId!=null){
+    if(onAnswerRecorded._fired&&onAnswerRecorded._fired[sessionId])return; /* 防抖：同一段录音只触发一次 */
+    (onAnswerRecorded._fired||(onAnswerRecorded._fired={}))[sessionId]=true;
+  }
+  if(ctx==="fu"){
+    var c=pickLine(CLOSE,"close");
+    setTimeout(function(){
+      addBubble("iv",c.line.en,c.line.zh,c.src);
+      playAudio(c.src,1,null);
+      clearActions();
+      addAction("✔ 这题练完了，打勾 → 下一题",true,markDoneAndNext);
+      addAction("先不打勾，直接下一题",false,function(){step(1);});
+    },650);
+    return;
+  }
+  var kind=pickKind();
+  if(kind==="miss"){missCount++;if(missCount>1)kind=(FU[currentId]&&Math.random()<0.6)?"fu":"ack";}
+  setTimeout(function(){showReaction(kind);},650);
+}
+function showReaction(kind){
+  var q=byId[currentId];if(!q)return;
+  clearActions();
+  if(kind==="fu"&&FU[q.id]){
+    var f=FU[q.id];var src=ivSrc("fu-"+q.id.toLowerCase());
+    addBubble("iv",f.en,f.zh,src);
+    playAudio(src,1,null);
+    toast("面试官追问了！想好后点「录音回答追问」接着答");
+    addAction("🎙 录音回答追问",true,function(){pendingCtx="fu";els.btnRecord.click();});
+    addAction("跳过追问，下一题",false,function(){step(1);});
+  }else if(kind==="miss"){
+    var m=pickLine(MISS,"miss");
+    addBubble("iv",m.line.en,m.line.zh,m.src);
+    playAudio(m.src,1,null);
+    toast("面试官没听清——先说一句救命句，再放慢重答一遍");
+    addAction("🎙 重新回答这题",true,function(){pendingCtx="main";els.btnRecord.click();});
+    addAction("先看救命句",false,function(){
+      var g=document.querySelector(".grid2");if(g)g.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }else{
+    var a=pickLine(ACK,"ack");
+    addBubble("iv",a.line.en,a.line.zh,a.src);
+    playAudio(a.src,1,null);
+    addAction("✔ 这题打勾 → 下一题",true,markDoneAndNext);
+    addAction("先不打勾，下一题 →",false,function(){step(1);});
+  }
+}
+function resetChat(){
+  if(!els.bubbles)return;
+  els.bubbles.innerHTML="";clearActions();els.chatBox.classList.remove("open");
+  missCount=0;lastKind=null;
+}
+var srToggleEl=document.getElementById("srToggle");
+srToggleEl.checked=srOptIn;
+srToggleEl.addEventListener("change",function(){
+  srOptIn=this.checked;
+  try{localStorage.setItem(SRKEY,srOptIn?"1":"0");}catch(e){}
+  if(srOptIn&&!SR_SUPPORTED){toast("已打开，但这个浏览器不支持语音识别，内容关键词一项仍会计不了分");}
+  else if(srOptIn){toast("语音识别打分已开：答题时语音会发给浏览器厂商的识别服务转写");}
+  else{srAbort();toast("语音识别打分已关：内容关键词一项不计分，总分按其余三项折算");}
+});
+document.getElementById("realToggle").addEventListener("change",function(){
+  realMode=this.checked;
+  if(!realMode){resetChat();stopSpeak();toast("真实模式已关：恢复原来的一题一答");}
+  else{toast("真实模式已开：答完一题，面试官会追问、肯定，或请你再说一遍");}
+});
+
+/* ================= EVENTS ================= */
+document.getElementById("btnSpeak").addEventListener("click",function(){playAudio(qAudio(byId[currentId]),1,this);});
+document.getElementById("btnSpeakSlow").addEventListener("click",function(){playAudio(qAudio(byId[currentId]),0.75,this);});
+document.getElementById("btnSpeakAnswer").addEventListener("click",function(){
+  var q=byId[currentId];
+  playAudio(readingSrc("ans-"+q.id.toLowerCase()),1,this);
+});
+document.getElementById("btnSpeakAnswerSlow").addEventListener("click",function(){
+  var q=byId[currentId];
+  playAudio(readingSrc("ans-"+q.id.toLowerCase()),0.75,this);
+});
+els.btnAnswer.addEventListener("click",function(){
+  var open=els.answerBox.classList.toggle("open");
+  els.btnAnswer.textContent=open?"收起参考答案":"看参考答案";
+  els.btnAnswer.setAttribute("aria-expanded",open?"true":"false");
+});
+document.getElementById("btnRandom").addEventListener("click",function(){
+  var list=visible();if(!list.length){toast("这个分类下没有可抽的题了");return;}
+  var pool=list.filter(function(q){return q.id!==currentId;});
+  var pick=pool.length?pool[Math.floor(Math.random()*pool.length)]:list[0];
+  currentId=pick.id;renderStage();
+});
+document.getElementById("btnNext").addEventListener("click",function(){step(1);});
+document.getElementById("btnPrev").addEventListener("click",function(){step(-1);});
+els.doneCheck.addEventListener("change",function(){
+  if(els.doneCheck.checked){done[currentId]=true;toast(currentId+" 已标记练完 🎉");}
+  else{delete done[currentId];}
+  save();renderProgress();renderBank();renderStage();
+});
+function syncPills(){
+  document.querySelectorAll(".pill[data-filter]").forEach(function(p){p.setAttribute("aria-pressed",p.dataset.filter===filter?"true":"false");});
+  document.getElementById("btnUnpracticed").setAttribute("aria-pressed",onlyTodo?"true":"false");
+}
+document.querySelectorAll(".pill[data-filter]").forEach(function(p){
+  p.addEventListener("click",function(){
+    filter=p.dataset.filter;syncPills();
+    var list=visible();if(list.length&&list.indexOf(byId[currentId])<0)currentId=list[0].id;
+    renderStage();
+  });
+});
+document.getElementById("btnUnpracticed").addEventListener("click",function(){
+  onlyTodo=!onlyTodo;syncPills();
+  var list=visible();
+  if(!list.length){toast(onlyTodo?"这个范围的题都练完了 🎉":"没有题目");if(onlyTodo){onlyTodo=false;syncPills();}}
+  else if(list.indexOf(byId[currentId])<0)currentId=list[0].id;
+  renderStage();
+});
+document.getElementById("btnPremium").addEventListener("click",function(){
+  toast("完整版还没上线，上线后会在 SWT 备考圈通知。先把免费版 50 题练完 💪");
+});
+
+/* ================= 音色切换接线 ================= */
+var VOICE_DESC={
+  mix:"当前：混搭——题目、答案、救命句、发音词是女声，面试官是男声（页面原来的组合）。选择会记在这台设备上。",
+  f:"当前：女声——题目、答案、救命句、发音词和面试官，全部用女声朗读。选择会记在这台设备上。",
+  m:"当前：男声——题目、答案、救命句、发音词和面试官，全部用男声朗读。选择会记在这台设备上。"
+};
+var VOICE_NAME={mix:"混搭（题目女声 · 面试官男声）",f:"女声",m:"男声"};
+function syncVoiceUI(){
+  document.querySelectorAll("#voiceSeg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.voice===voiceMode?"true":"false");});
+  document.getElementById("voiceDesc").textContent=VOICE_DESC[voiceMode];
+  var ch=document.getElementById("chatHead");
+  if(ch)ch.textContent="💬 面试对话（当前音色："+VOICE_NAME[voiceMode]+"）";
+}
+document.querySelectorAll("#voiceSeg button").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(voiceMode===b.dataset.voice)return;
+    voiceMode=b.dataset.voice;
+    try{localStorage.setItem(VKEY,voiceMode);}catch(e){}
+    stopSpeak(); /* 切换立即生效：正在播的先停掉，下一条起用新音色 */
+    syncVoiceUI();
+    toast("音色已切换为："+VOICE_NAME[voiceMode]);
+  });
+});
+syncVoiceUI();
+
+renderAll();
+})();
+</script>
+</body>
+</html>
