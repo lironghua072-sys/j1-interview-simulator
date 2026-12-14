@@ -218,7 +218,28 @@
     .stage-foot{margin-top:14px;padding-top:12px}
   }
   footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+  .authbar{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+  .authbar .ab-t{font-weight:800;font-size:14.5px}
+  .authbar .ab-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .authbar input{flex:1 1 160px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px}
+  .authbar .ab-msg{font-size:13px;color:var(--muted);margin-top:8px;min-height:1.2em}
+  .authbar .ab-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .authbar .ab-head .ab-t{flex:1 1 220px}
+  /* 登录弹窗 */
+  .auth-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,18,16,.55);backdrop-filter:blur(3px)}
+  .auth-modal[hidden]{display:none}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:22px;animation:authPop .18s ease-out}
+  @keyframes authPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .auth-card-head{display:flex;align-items:flex-start;gap:12px}
+  .auth-card h2{margin:0;font-size:20px}
+  .auth-card .auth-desc{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--muted)}
+  .auth-close{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+  .auth-card .ab-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .auth-card input{flex:1 1 200px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:16px;min-height:48px}
+  .auth-card .ab-msg{font-size:13.5px;line-height:1.6;color:var(--muted);margin-top:12px;min-height:1.4em}
+  @media (max-width:520px){.auth-card .ab-row .btn{width:100%;justify-content:center}}
   .toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -230,6 +251,7 @@
       <div>
         <h1>J1 面试模拟<br><em>抽题 · 朗读 · 录音对照</em></h1>
         <p class="lead">真实题库 <b>50 题</b>（基金会 20 + 雇主 20 + 面签 10），每题都有<b>可听的参考答案录音</b>。练法就三步：<b>听题 → 录音作答 → 点「答完了」</b>，自动打分、面试官还会追问或请你重答。细则在练习卡底部的「使用说明」里。</p>
+        <p id="presenceLine" hidden style="margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--muted)"><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:99px;background:#22c55e;margin-right:6px;vertical-align:1px"></span><span id="presenceText"></span></p>
       </div>
       <div class="statbox" aria-label="练习进度">
         <div class="num"><span id="doneCount">0</span><span style="font-size:16px;color:var(--muted)"> / 50 已练完</span></div>
@@ -244,7 +266,7 @@
           <span>已评分 <b id="scoredCount">0</b> 题</span>
           <span style="flex-basis:100%">平均分按每题最高分算；评分只是练习参考，非官方评分。</span>
         </div>
-        <div class="lbl">进度和分数保存在这台设备上，关掉页面不会丢。</div>
+        <div class="lbl">进度和分数保存在这台设备上；邮箱登录后还会同步到云端，换手机不丢。</div>
       </div>
     </div>
     <div class="voicebar">
@@ -256,6 +278,14 @@
       </div>
       <span class="vb-d" id="voiceDesc"></span>
     </div>
+    <div class="authbar" id="authBar">
+      <div class="ab-head">
+        <div class="ab-t" id="authStatus">📧 邮箱登录后，进度存云端，换手机不丢（不登录也能练，进度存本机）</div>
+        <button class="btn primary" id="btnOpenAuth" type="button" aria-haspopup="dialog">📧 邮箱登录</button>
+        <button class="btn" id="btnSignOut" type="button" style="display:none">退出登录</button>
+      </div>
+      <div class="ab-msg" id="authBarMsg" role="status"></div>
+    </div>
   </header>
 
   <nav class="filters" aria-label="题库分类">
@@ -265,6 +295,8 @@
     <button class="pill" data-filter="C" aria-pressed="false">签证面签 <small>10 题</small></button>
     <button class="pill" id="btnUnpracticed" aria-pressed="false">只练没过的</button>
   </nav>
+
+
 
   <!-- ============ PRACTICE STAGE ============ -->
   <div class="stage" id="stage">
@@ -372,7 +404,7 @@
   <!-- ============ QUESTION BANK ============ -->
   <section class="block">
     <h2>全部题库</h2>
-    <p class="sub">点任意一题跳到上方练习。圆圈打勾 = 已练完，与上方进度同步保存。进度保存在这台设备上。</p>
+    <p class="sub">点任意一题跳到上方练习。圆圈打勾 = 已练完，与上方进度同步保存。进度保存在这台设备上，登录后同步云端。</p>
     <div id="bank"></div>
   </section>
 
@@ -587,7 +619,7 @@ var byId={};Q.forEach(function(q){byId[q.id]=q;});
    scores[qid] = {best: 最高分, tries: 练习次数}；追问回答单独记在 qid+":fu"，不混进题目最高分。 */
 var SKEY="j1-mock-scores-v1",scores={};
 try{var ssv=JSON.parse(localStorage.getItem(SKEY)||"null");if(ssv&&typeof ssv==="object")scores=ssv;}catch(e){}
-function saveScores(){try{localStorage.setItem(SKEY,JSON.stringify(scores));}catch(e){}}
+function saveScores(){try{localStorage.setItem(SKEY,JSON.stringify(scores));}catch(e){}emitProgress();}
 function gradeOf(t){return t>=90?"优秀":(t>=80?"良好":(t>=70?"合格":"再练练"));}
 
 /* ================= 音色选择（用户自主切换，存本机） =================
@@ -599,7 +631,8 @@ try{var vm=localStorage.getItem(VKEY);if(vm==="f"||vm==="m"||vm==="mix")voiceMod
 function readingSrc(base){return "assets/audio/"+base+(voiceMode==="m"?"-m":"")+".mp3";}
 function ivSrc(base){return "assets/audio/"+base+(voiceMode==="f"?"-f":"")+".mp3";}
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}}
+function emitProgress(){try{document.dispatchEvent(new CustomEvent("j1:progress"));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}emitProgress();}
 function visible(){return Q.filter(function(q){return (filter==="ALL"||q.cat===filter)&&(!onlyTodo||!done[q.id]);});}
 function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2200);}
 
@@ -1316,8 +1349,45 @@ document.querySelectorAll("#voiceSeg button").forEach(function(b){
 });
 syncVoiceUI();
 
+/* 云端同步桥：auth-sync.js 通过这里读/合并进度，不直接碰内部变量 */
+window.J1Progress={
+  get:function(){return {done:JSON.parse(JSON.stringify(done)),scores:JSON.parse(JSON.stringify(scores)),voiceMode:voiceMode};},
+  apply:function(m){
+    if(!m)return;
+    done=m.done||{};scores=m.scores||{};
+    if(m.voiceMode==="f"||m.voiceMode==="m"||m.voiceMode==="mix"){voiceMode=m.voiceMode;try{localStorage.setItem(VKEY,voiceMode);}catch(e){}syncVoiceUI();}
+    try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(SKEY,JSON.stringify(scores));}catch(e){}
+    renderAll();
+  }
+};
 renderAll();
 })();
 </script>
+<!-- 登录弹窗：点「邮箱登录」打开，填邮箱发登录链接，状态在弹窗内显示 -->
+<div class="auth-modal" id="authModal" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="auth-card-head">
+      <div>
+        <h2 id="authModalTitle">📧 邮箱登录</h2>
+        <p class="auth-desc">填邮箱，登录链接会发到你的邮箱，点开链接就登录，进度自动存云端。邮件里若有 6 位验证码，也可以填在下面登录。不登录也能练，进度存本机。</p>
+      </div>
+      <button class="auth-close" id="btnCloseAuth" type="button" aria-label="关闭登录弹窗">×</button>
+    </div>
+    <div id="authForm">
+      <div class="ab-row">
+        <input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="邮箱，如 you@example.com" aria-label="邮箱">
+        <button class="btn primary" id="btnSendCode" type="button">发送登录链接</button>
+      </div>
+      <div class="ab-row" id="authCodeRow" style="display:none">
+        <input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="邮箱验证码（6 位）" aria-label="邮箱验证码">
+        <button class="btn accent" id="btnVerify" type="button">登录</button>
+      </div>
+    </div>
+    <div class="ab-msg" id="authMsg" role="status"></div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth-sync.js"></script>
 </body>
 </html>
